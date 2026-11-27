@@ -213,7 +213,7 @@
   .device-card .dev-battery { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
 
   /* Result Cards */
-  .result-group { margin-bottom: 32px; animation: fadeIn 0.3s ease; }
+  .result-group { margin-bottom: 24px; animation: fadeIn 0.3s ease; }
   .result-group-title {
     font-size: 0.85rem; font-weight: 600; text-transform: uppercase;
     letter-spacing: 0.05em; color: var(--text-muted); margin: 0 0 16px; padding-left: 4px;
@@ -244,12 +244,75 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 20px;
-    margin-bottom: 32px;
+    margin-bottom: 24px;
     animation: fadeIn 0.3s ease;
   }
   .spec-item { text-align: center; }
   .spec-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
   .spec-value { font-weight: 600; font-size: 1rem; color: var(--text-main); }
+
+  /* Блок Сводки (Идея 10) */
+  .summary-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .summary-text { font-size: 0.95rem; color: var(--text-main); }
+  .summary-text strong { color: var(--accent); font-weight: 700; }
+  .summary-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .summary-link {
+    background: var(--info-bg);
+    color: var(--info-text);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .summary-link:hover { background: var(--accent); color: white; }
+
+  /* Аккордеон (Идея 4) */
+  .accordion {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    background: var(--card);
+    overflow: hidden;
+  }
+  .accordion-header {
+    padding: 16px 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text-main);
+    transition: background 0.2s;
+    user-select: none;
+  }
+  .accordion-header:hover { background: var(--card-hover); }
+  .accordion-header .arrow {
+    transition: transform 0.3s;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .accordion.open .accordion-header .arrow { transform: rotate(180deg); }
+  .accordion-content {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .accordion.open .accordion-content { display: block; }
+  .accordion-content .item-card { background: var(--bg-secondary); }
 
   /* Badges */
   .badge {
@@ -259,17 +322,37 @@
   .badge-included { background: var(--success-bg); color: var(--success-text); }
   .badge-compatible { background: var(--info-bg); color: var(--info-text); }
 
-  /* Device Header */
+  /* Device Header (с фото - Идея 1) */
   .device-header {
     background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-    color: white; border-radius: var(--radius); padding: 28px; margin-bottom: 24px;
+    color: white; border-radius: var(--radius); padding: 24px; margin-bottom: 24px;
     box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); position: relative; overflow: hidden;
     animation: fadeIn 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
   }
   body.light-theme .device-header { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
-  .device-header h2 { margin: 0 0 8px; font-size: 1.5rem; font-weight: 700; position: relative; z-index: 1; }
-  .device-header p { margin: 0; color: #94a3b8; font-size: 0.95rem; position: relative; z-index: 1; }
-  body.light-theme .device-header p { color: #dbeafe; }
+  
+  .device-header-img {
+    width: 80px;
+    height: 80px;
+    background: white;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.2);
+  }
+  .device-header-img img { width: 100%; height: 100%; object-fit: contain; }
+  .device-header-img svg { width: 40px; height: 40px; color: #94a3b8; }
+
+  .device-header-info h2 { margin: 0 0 4px; font-size: 1.5rem; font-weight: 700; position: relative; z-index: 1; }
+  .device-header-info p { margin: 0; color: #94a3b8; font-size: 0.95rem; position: relative; z-index: 1; }
+  body.light-theme .device-header-info p { color: #dbeafe; }
 
   .back-btn {
     display: inline-flex; align-items: center; gap: 6px; background: transparent;
@@ -336,45 +419,27 @@
 
   /* Модальное окно сравнения */
   .modal-overlay {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.7);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 200;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s;
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center;
+    z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s;
   }
   .modal-overlay.active { opacity: 1; pointer-events: auto; }
   .modal-content {
-    background: var(--card);
-    border-radius: var(--radius);
-    padding: 32px;
-    max-width: 800px;
-    width: 90%;
-    max-height: 90vh;
-    overflow-y: auto;
-    position: relative;
-    transform: scale(0.95);
-    transition: transform 0.3s;
+    background: var(--card); border-radius: var(--radius); padding: 32px;
+    max-width: 800px; width: 90%; max-height: 90vh; overflow-y: auto;
+    position: relative; transform: scale(0.95); transition: transform 0.3s;
   }
   .modal-overlay.active .modal-content { transform: scale(1); }
   .modal-close {
-    position: absolute;
-    top: 16px; right: 16px;
-    background: transparent; border: none; color: var(--text-muted);
-    font-size: 1.5rem; cursor: pointer; transition: color 0.2s;
+    position: absolute; top: 16px; right: 16px; background: transparent;
+    border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; transition: color 0.2s;
   }
   .modal-close:hover { color: var(--text-main); }
   .modal-content h2 { margin-top: 0; margin-bottom: 24px; text-align: center; }
 
   .compare-table { width: 100%; border-collapse: collapse; }
   .compare-table th, .compare-table td {
-    padding: 12px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
+    padding: 12px; text-align: left; border-bottom: 1px solid var(--border);
   }
   .compare-table th { font-weight: 600; color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase; }
   .compare-table td { font-size: 0.95rem; }
@@ -402,20 +467,16 @@
     <div class="search-hint">Или выберите устройство из списка ниже</div>
   </div>
 
-  <!-- Основной контент (поиск / выбранное устройство) -->
   <div id="output"></div>
 
-  <!-- Сетка устройств -->
   <div class="devices-section" id="devicesSection">
     <h2 class="section-title">Выберите устройство</h2>
     <div class="devices-grid" id="devicesGrid"></div>
   </div>
 
-  <!-- Оригинальная таблица -->
   <div class="image-section" id="imageSection">
     <h3>Оригинальная таблица</h3>
     <p>Нажмите, чтобы открыть в полном размере</p>
-    
     <a href="smoant-table.jpg" target="_blank" class="image-wrapper" id="img-link">
       <img src="smoant-table.jpg" alt="Полная таблица совместимости Smoant" 
            onerror="this.style.display='none'; document.getElementById('img-fallback').style.display='flex';">
@@ -574,9 +635,8 @@ const compareTableContainer = document.getElementById("compareTableContainer");
 
 let activeSuggestion = -1;
 let currentSuggestions = [];
-let compareList = []; // ID устройств для сравнения
+let compareList = [];
 
-// Переключение темы
 themeToggle.addEventListener("click", () => {
   document.body.classList.toggle("light-theme");
   const isLight = document.body.classList.contains("light-theme");
@@ -599,10 +659,9 @@ function renderDevicesGrid() {
     </div>
   `).join("");
   
-  // Обработчик клика на карточку
   devicesGrid.querySelectorAll(".device-card").forEach(card => {
     card.addEventListener("click", (e) => {
-      if (e.target.closest('.compare-btn')) return; // Игнорируем клик по кнопке сравнения
+      if (e.target.closest('.compare-btn')) return;
       const dev = deviceById(card.dataset.id);
       if (dev) {
         renderDevice(dev);
@@ -614,12 +673,10 @@ function renderDevicesGrid() {
     });
   });
 
-  // Обработчик клика по кнопке сравнения
   devicesGrid.querySelectorAll(".compare-btn").forEach(btn => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const id = btn.dataset.compareId;
-      toggleCompare(id);
+      toggleCompare(btn.dataset.compareId);
     });
   });
 }
@@ -639,23 +696,13 @@ function toggleCompare(id) {
 }
 
 function updateCompareUI() {
-  // Обновляем кнопки на карточках
   devicesGrid.querySelectorAll(".compare-btn").forEach(btn => {
     const id = btn.dataset.compareId;
-    if (compareList.includes(id)) {
-      btn.classList.add("active");
-    } else {
-      btn.classList.remove("active");
-    }
+    btn.classList.toggle("active", compareList.includes(id));
   });
 
-  // Обновляем нижнюю панель
   compareCount.textContent = compareList.length;
-  if (compareList.length > 0) {
-    compareBar.classList.add("active");
-  } else {
-    compareBar.classList.remove("active");
-  }
+  compareBar.classList.toggle("active", compareList.length > 0);
 }
 
 function showCompareModal() {
@@ -685,7 +732,6 @@ function showCompareModal() {
   compareModal.classList.add("active");
 }
 
-// Обработчики для панели сравнения
 document.getElementById("btnClearCompare").addEventListener("click", () => {
   compareList = [];
   updateCompareUI();
@@ -722,93 +768,154 @@ function renderDevice(device) {
   const carts = CARTRIDGES.filter(c => c.links[device.id]);
   const adapters = ADAPTERS.filter(a => a.links[device.id]);
 
-  // Блок характеристик
+  const coilsIncluded = coils.filter(c => c.links[device.id] === "++");
+  const coilsCompatible = coils.filter(c => c.links[device.id] === "+");
+  const cartsIncluded = carts.filter(c => c.links[device.id] === "++");
+  const cartsCompatible = carts.filter(c => c.links[device.id] === "+");
+
+  // Шапка с фото (Идея 1)
   let html = `<div class="device-header">
-    <h2>${device.name}</h2>
-    ${device.battery ? `<p>${device.battery}</p>` : ""}
-  </div>
+    <div class="device-header-img">
+      ${device.img && device.img !== "" ? `<img src="${device.img}" alt="${device.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" style="object-fit: contain; padding: 4px;">` : ''}
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" style="${device.img && device.img !== '' ? 'display:none;' : ''}">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+      </svg>
+    </div>
+    <div class="device-header-info">
+      <h2>${device.name}</h2>
+      ${device.battery ? `<p>${device.battery}</p>` : ""}
+    </div>
+  </div>`;
   
-  <div class="device-specs">
-    <div class="spec-item">
-      <div class="spec-label">Мощность</div>
-      <div class="spec-value">${device.power || 'Н/Д'}</div>
+  // Характеристики
+  html += `<div class="device-specs">
+    <div class="spec-item"><div class="spec-label">Мощность</div><div class="spec-value">${device.power || 'Н/Д'}</div></div>
+    <div class="spec-item"><div class="spec-label">Аккумулятор</div><div class="spec-value">${device.battery || 'Н/Д'}</div></div>
+    <div class="spec-item"><div class="spec-label">Картридж</div><div class="spec-value">${device.cartridge || 'Н/Д'}</div></div>
+    <div class="spec-item"><div class="spec-label">Обдув</div><div class="spec-value">${device.airflow || 'Н/Д'}</div></div>
+  </div>`;
+
+  // Сводка (Идея 10)
+  html += `<div class="summary-block">
+    <div class="summary-text">
+      Доступно: <strong>${carts.length}</strong> картриджей и <strong>${coils.length}</strong> испарителей.
     </div>
-    <div class="spec-item">
-      <div class="spec-label">Аккумулятор</div>
-      <div class="spec-value">${device.battery || 'Н/Д'}</div>
-    </div>
-    <div class="spec-item">
-      <div class="spec-label">Картридж</div>
-      <div class="spec-value">${device.cartridge || 'Н/Д'}</div>
-    </div>
-    <div class="spec-item">
-      <div class="spec-label">Обдув</div>
-      <div class="spec-value">${device.airflow || 'Н/Д'}</div>
+    <div class="summary-links">
+      ${carts.length ? `<a href="#carts" class="summary-link" onclick="document.getElementById('carts').scrollIntoView({behavior: 'smooth'}); return false;">К картриджам ↓</a>` : ''}
+      ${coils.length ? `<a href="#coils" class="summary-link" onclick="document.getElementById('coils').scrollIntoView({behavior: 'smooth'}); return false;">К испарителям ↓</a>` : ''}
     </div>
   </div>`;
 
-  if (carts.length) {
-    html += `<div class="result-group"><h3 class="result-group-title">Картриджи</h3>`;
-    carts.forEach(c => {
-      const status = c.links[device.id];
+  // Аккордеоны (Идея 4)
+  if (cartsIncluded.length) {
+    html += `<div class="accordion open" id="carts">
+      <div class="accordion-header">
+        <span>Картриджи в комплекте (${cartsIncluded.length})</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="accordion-content">`;
+    cartsIncluded.forEach(c => {
       html += `<div class="item-card">
-        <div class="item-header">
-          <div class="item-name">${c.name}</div>
-          ${getBadge(status)}
-        </div>
-        <div class="item-meta">${c.volume} · ${c.resistance} · ${c.replaceable ? "Испаритель заменяемый" : "Испаритель не заменяется (меняется целиком)"}</div>
+        <div class="item-header"><div class="item-name">${c.name}</div><span class="badge badge-included">В комплекте</span></div>
+        <div class="item-meta">${c.volume} · ${c.resistance} · ${c.replaceable ? "Испаритель заменяемый" : "Меняется целиком"}</div>
       </div>`;
     });
-    html += `</div>`;
+    html += `</div></div>`;
   }
 
-  if (coils.length) {
-    html += `<div class="result-group"><h3 class="result-group-title">Испарители</h3>`;
-    coils.forEach(c => {
-      const status = c.links[device.id];
+  if (cartsCompatible.length) {
+    html += `<div class="accordion" id="carts-compatible">
+      <div class="accordion-header">
+        <span>Совместимые картриджи (${cartsCompatible.length})</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="accordion-content">`;
+    cartsCompatible.forEach(c => {
       html += `<div class="item-card">
-        <div class="item-header">
-          <div class="item-name">${c.name}</div>
-          ${getBadge(status)}
-        </div>
+        <div class="item-header"><div class="item-name">${c.name}</div><span class="badge badge-compatible">Совместимо</span></div>
+        <div class="item-meta">${c.volume} · ${c.resistance} · ${c.replaceable ? "Испаритель заменяемый" : "Меняется целиком"}</div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  if (coilsIncluded.length) {
+    html += `<div class="accordion" id="coils">
+      <div class="accordion-header">
+        <span>Испарители в комплекте (${coilsIncluded.length})</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="accordion-content">`;
+    coilsIncluded.forEach(c => {
+      html += `<div class="item-card">
+        <div class="item-header"><div class="item-name">${c.name}</div><span class="badge badge-included">В комплекте</span></div>
         <div class="item-meta">${c.resistance} · Семейство: ${c.family}</div>
       </div>`;
     });
-    html += `</div>`;
+    html += `</div></div>`;
+  }
+
+  if (coilsCompatible.length) {
+    html += `<div class="accordion" id="coils-compatible">
+      <div class="accordion-header">
+        <span>Совместимые испарители (${coilsCompatible.length})</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="accordion-content">`;
+    coilsCompatible.forEach(c => {
+      html += `<div class="item-card">
+        <div class="item-header"><div class="item-name">${c.name}</div><span class="badge badge-compatible">Совместимо</span></div>
+        <div class="item-meta">${c.resistance} · Семейство: ${c.family}</div>
+      </div>`;
+    });
+    html += `</div></div>`;
   }
 
   if (adapters.length) {
-    html += `<div class="result-group"><h3 class="result-group-title">Адаптеры</h3>`;
+    html += `<div class="accordion" id="adapters">
+      <div class="accordion-header">
+        <span>Адаптеры (${adapters.length})</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="accordion-content">`;
     adapters.forEach(a => {
       html += `<div class="item-card">
-        <div class="item-header">
-          <div class="item-name">${a.name}</div>
-          ${getBadge(a.links[device.id])}
-        </div>
+        <div class="item-header"><div class="item-name">${a.name}</div><span class="badge badge-compatible">Совместимо</span></div>
       </div>`;
     });
-    html += `</div>`;
+    html += `</div></div>`;
+  }
+
+  if (!carts.length && !coils.length && !adapters.length) {
+    html += `<div class="empty-state">Для этого устройства пока нет данных о совместимости.</div>`;
   }
 
   output.innerHTML = html;
+
+  // Логика аккордеона
+  output.querySelectorAll(".accordion-header").forEach(header => {
+    header.addEventListener("click", () => {
+      header.parentElement.classList.toggle("open");
+    });
+  });
 }
 
+// Остальные рендеры...
 function renderCoil(coil) {
   showBackButton();
   const deviceIds = Object.keys(coil.links);
   let html = `<div class="device-header">
-    <h2>${coil.name}</h2>
-    <p>${coil.resistance} · Семейство: ${coil.family}</p>
+    <div class="device-header-info">
+      <h2>${coil.name}</h2>
+      <p>${coil.resistance} · Семейство: ${coil.family}</p>
+    </div>
   </div>
   <div class="result-group"><h3 class="result-group-title">Совместимые устройства</h3>`;
   deviceIds.forEach(id => {
     const dev = deviceById(id);
     if (!dev) return;
     html += `<div class="item-card">
-      <div class="item-header">
-        <div class="item-name">${dev.name}</div>
-        ${getBadge(coil.links[id])}
-      </div>
+      <div class="item-header"><div class="item-name">${dev.name}</div>${getBadge(coil.links[id])}</div>
       ${dev.battery ? `<div class="item-meta">${dev.battery}</div>` : ""}
     </div>`;
   });
@@ -820,18 +927,17 @@ function renderCartridge(cart) {
   showBackButton();
   const deviceIds = Object.keys(cart.links);
   let html = `<div class="device-header">
-    <h2>${cart.name}</h2>
-    <p>${cart.volume} · ${cart.resistance} · ${cart.replaceable ? "Испаритель заменяемый" : "Испаритель не заменяется (меняется целиком)"}</p>
+    <div class="device-header-info">
+      <h2>${cart.name}</h2>
+      <p>${cart.volume} · ${cart.resistance} · ${cart.replaceable ? "Испаритель заменяемый" : "Меняется целиком"}</p>
+    </div>
   </div>
   <div class="result-group"><h3 class="result-group-title">Совместимые устройства</h3>`;
   deviceIds.forEach(id => {
     const dev = deviceById(id);
     if (!dev) return;
     html += `<div class="item-card">
-      <div class="item-header">
-        <div class="item-name">${dev.name}</div>
-        ${getBadge(cart.links[id])}
-      </div>
+      <div class="item-header"><div class="item-name">${dev.name}</div>${getBadge(cart.links[id])}</div>
       ${dev.battery ? `<div class="item-meta">${dev.battery}</div>` : ""}
     </div>`;
   });
@@ -842,16 +948,17 @@ function renderCartridge(cart) {
 function renderAdapter(adapter) {
   showBackButton();
   const deviceIds = Object.keys(adapter.links);
-  let html = `<div class="device-header"><h2>${adapter.name}</h2></div>
+  let html = `<div class="device-header">
+    <div class="device-header-info">
+      <h2>${adapter.name}</h2>
+    </div>
+  </div>
   <div class="result-group"><h3 class="result-group-title">Совместимые устройства</h3>`;
   deviceIds.forEach(id => {
     const dev = deviceById(id);
     if (!dev) return;
     html += `<div class="item-card">
-      <div class="item-header">
-        <div class="item-name">${dev.name}</div>
-        ${getBadge(adapter.links[id])}
-      </div>
+      <div class="item-header"><div class="item-name">${dev.name}</div>${getBadge(adapter.links[id])}</div>
     </div>`;
   });
   html += `</div>`;
