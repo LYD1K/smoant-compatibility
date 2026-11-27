@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Совместимость Smoant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --card: #1e293b;
+    --card-hover: #334155;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+    --border: #334155;
+    --success-bg: rgba(34, 197, 94, 0.15);
+    --success-text: #4ade80;
+    --info-bg: rgba(59, 130, 246, 0.15);
+    --info-text: #60a5fa;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.4);
+    --radius: 12px;
+    --img-placeholder: #0f172a;
+  }
+  
+  body.light-theme {
+    --bg: #f8fafc;
+    --bg-secondary: #ffffff;
+    --card: #ffffff;
+    --card-hover: #f1f5f9;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --border: #e2e8f0;
+    --success-bg: #dcfce7;
+    --success-text: #166534;
+    --info-bg: #eff6ff;
+    --info-text: #1d4ed8;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.05);
+    --img-placeholder: #f1f5f9;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg);
+    color: var(--text-main);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 48px 20px 80px; }
+  
+  /* Header */
+  .header { text-align: center; margin-bottom: 40px; position: relative; }
+  .header h1 { font-size: 2.2rem; font-weight: 800; margin: 0 0 12px; letter-spacing: -0.03em; }
+  .header p { color: var(--text-muted); font-size: 1.1rem; margin: 0; }
+
+  /* Theme Toggle */
+  .theme-toggle {
+    position: absolute;
+    top: 0; right: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: all 0.2s;
+  }
+  .theme-toggle:hover { background: var(--card-hover); }
+
+  /* Search Box */
+  .search-container { position: relative; margin-bottom: 32px; max-width: 600px; margin-left: auto; margin-right: auto; }
+  .search-input {
+    width: 100%;
+    padding: 16px 24px;
+    font-size: 1.1rem;
+    font-family: inherit;
+    color: var(--text-main);
+    background: var(--card);
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    outline: none;
+    transition: all 0.2s ease;
+    position: relative;
+    z-index: 2;
+  }
+  .search-input::placeholder { color: var(--text-muted); opacity: 0.6; }
+  .search-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+  }
+  .search-hint { font-size: 0.85rem; color: var(--text-muted); margin-top: 10px; padding-left: 4px; text-align: center; position: relative; z-index: 1; }
+
+  /* Suggestions Dropdown */
+  .suggestions-box {
+    position: absolute;
+    top: calc(100% + 8px); left: 0; right: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 10;
+    display: none;
+  }
+  .suggestion-item {
+    padding: 14px 24px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    color: var(--text-main);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s, color 0.15s;
+  }
+  .suggestion-item:last-child { border-bottom: none; }
+  .suggestion-item:hover, .suggestion-item.active { background: var(--card-hover); color: var(--accent-hover); font-weight: 500; }
+
+  /* Devices Grid */
+  .devices-section { margin-top: 48px; }
+  .section-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 24px; text-align: center; }
+  .devices-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  
+  .device-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .device-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--accent);
+  }
+  .device-card .device-img-wrap {
+    width: 120px;
+    height: 120px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-secondary);
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--border);
+  }
+  .device-card .device-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 8px;
+  }
+  .device-card .device-img-wrap svg {
+    width: 48px;
+    height: 48px;
+    color: var(--text-muted);
+    opacity: 0.5;
+  }
+  .device-card .dev-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text-main);
+    margin: 0;
+    line-height: 1.3;
+  }
+  .device-card .dev-battery {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Result Cards */
+  .result-group { margin-bottom: 32px; animation: fadeIn 0.3s ease; }
+  .result-group-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin: 0 0 16px;
+    padding-left: 4px;
+  }
+  
+  .item-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .item-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    background: var(--card-hover);
+  }
+  .item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .item-name { font-weight: 600; font-size: 1.05rem; color: var(--text-main); margin: 0; }
+  .item-meta { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
+  
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  .badge-included { background: var(--success-bg); color: var(--success-text); }
+  .badge-compatible { background: var(--info-bg); color: var(--info-text); }
+
+  /* Device Header (Result) */
+  .device-header {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: white;
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 32px;
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+    position: relative;
+    overflow: hidden;
+    animation: fadeIn 0.3s ease;
+  }
+  body.light-theme .device-header { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+  
+  .device-header h2 { margin: 0 0 8px; font-size: 1.5rem; font-weight: 700; position: relative; z-index: 1; }
+  .device-header p { margin: 0; color: #94a3b8; font-size: 0.95rem; position: relative; z-index: 1; }
+  body.light-theme .device-header p { color: #dbeafe; }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 20px;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .back-btn:hover { background: var(--card-hover); border-color: var(--accent); }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    background: var(--card);
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-size: 1rem;
+  }
+
+  /* Image Section */
+  .image-section { margin-top: 64px; border-top: 1px solid var(--border); padding-top: 48px; }
+  .image-section h3 { text-align: center; font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; }
+  .image-section p { text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 24px; }
+  
+  .image-wrapper {
+    display: block;
+    background: var(--card);
+    padding: 12px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: zoom-in;
+    text-decoration: none;
+    border: 1px solid var(--border);
+  }
+  .image-wrapper:hover { transform: scale(1.01); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2); }
+  .image-wrapper img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  
+  .img-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--img-placeholder);
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+  .img-placeholder svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.5; }
+  .img-placeholder p { margin: 0; font-size: 0.9rem; }
+  .img-placeholder small { display: block; margin-top: 4px; font-size: 0.75rem; opacity: 0.7; }
+
+  /* Disclaimer */
+  .disclaimer { margin-top: 48px; font-size: 0.8rem; color: var(--text-muted); text-align: center; line-height: 1.5; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>Совместимость Smoant</h1>
+    <p>Узнайте, что с чем работает, за пару секунд</p>
+    <button class="theme-toggle" id="themeToggle" title="Переключить тему">🌙</button>
+  </div>
+
+  <div class="search-container">
+    <input type="text" id="search" class="search-input" placeholder="Поиск по названию..." autocomplete="off">
+    <div class="suggestions-box" id="suggestions"></div>
+    <div class="search-hint">Или выберите устройство из списка ниже</div>
+  </div>
+
+  <!-- Основной контент (поиск / выбранное устройство) -->
+  <div id="output"></div>
+
+  <!-- Сетка устройств -->
+  <div class="devices-section" id="devicesSection">
+    <h2 class="section-title">Выберите устройство</h2>
+    <div class="devices-grid" id="devicesGrid"></div>
+  </div>
+
+  <!-- Оригинальная таблица -->
+  <div class="image-section" id="imageSection">
+    <h3>Оригинальная таблица</h3>
+    <p>Нажмите, чтобы открыть в полном размере</p>
+    
+    <a href="smoant-table.jpg" target="_blank" class="image-wrapper" id="img-link">
+      <img src="smoant-table.jpg" alt="Полная таблица совместимости Smoant" 
+           onerror="this.style.display='none'; document.getElementById('img-fallback').style.display='flex';">
+      
+      <div class="img-placeholder" id="img-fallback" style="display: none;">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <p>Таблица ещё не загружена</p>
+        <small>Поместите файл smoant-table.jpg рядом с index.html</small>
+      </div>
+    </a>
+  </div>
+
+  <div class="disclaimer">
+    Данные носят справочный характер и основаны на таблице совместимости Smoant.<br>Перед покупкой сверяйтесь с производителем и комплектацией товара.
+  </div>
+</div>
+
+<script>
+// ============================================================
+// ДАННЫЕ
+// ============================================================
+const DEVICES = [
+  { id: "pasito", name: "Smoant Pasito", battery: "1100mAh", img: "img/pasito.jpg" },
+  { id: "pasito2", name: "Smoant Pasito II", battery: "2500mAh", img: "img/pasito2.jpg" },
+  { id: "knight80", name: "Smoant Knight 80", battery: "Без АКБ", img: "img/knight80.jpg" },
+  { id: "battlestar-baby", name: "Smoant Battlestar Baby", battery: "750mAh", img: "img/battlestar.jpg" },
+  { id: "charon-baby", name: "Smoant Charon Baby", battery: "750mAh", img: "img/charon-baby.jpg" },
+  { id: "veer", name: "Smoant VEER", battery: "750mAh", img: "img/veer.jpg" },
+  { id: "knight-q", name: "Smoant Knight Q", battery: "1000mAh", img: "img/knight-q.jpg" },
+  { id: "pasito-mini", name: "Smoant Pasito MINI", battery: "1100mAh", img: "img/pasito-mini.jpg" },
+  { id: "charon-baby-plus", name: "Smoant Charon Baby Plus", battery: "1000mAh", img: "img/charon-baby-plus.jpg" },
+  { id: "knight40", name: "Smoant Knight 40", battery: "1500mAh", img: "img/knight40.jpg" },
+  { id: "santi-pod", name: "Smoant Santi Pod", battery: "1100mAh", img: "img/santi-pod.jpg" },
+  { id: "t50", name: "Smoant T50", battery: "1500mAh", img: "img/t50.jpg" },
+  { id: "pasito-pro", name: "Smoant Pasito Pro", battery: "1500mAh", img: "img/pasito-pro.jpg" },
+  { id: "levin", name: "Smoant Levin", battery: "1000mAh", img: "img/levin.jpg" },
+  { id: "levin-pk", name: "Smoant Levin PK", battery: "1000mAh", img: "img/levin-pk.jpg" },
+  { id: "vikii", name: "Smoant VIKII", battery: "370mAh", img: "img/vikii.jpg" },
+  { id: "vikii-pro", name: "Smoant VIKII PRO", battery: "", img: "img/vikii-pro.jpg" },
+];
+
+const COILS = [
+  { id: "pasito-dtl", name: "Испаритель Smoant Pasito DTL", resistance: "0,6 Ом", family: "Pasito", links: { pasito: "++", pasito2: "+", knight80: "+" } },
+  { id: "pasito-mtl", name: "Испаритель Smoant Pasito MTL", resistance: "1,4 Ом", family: "Pasito", links: { pasito: "++", pasito2: "+", knight80: "+" } },
+  { id: "k1", name: "Испаритель Smoant K1", resistance: "0,3 Ом", family: "K", links: { pasito2: "++", knight80: "++" } },
+  { id: "k2", name: "Испаритель Smoant K2", resistance: "0,4 Ом", family: "K", links: { pasito2: "+", knight80: "++" } },
+  { id: "k3", name: "Испаритель Smoant K3", resistance: "0,6 Ом", family: "K", links: { pasito2: "++", knight80: "+" } },
+  { id: "k-rba", name: "Испаритель Smoant K-RBA", resistance: "0,3–2,0 Ом", family: "K", links: { pasito2: "+", knight80: "+" } },
+  { id: "mesh", name: "Испаритель Smoant Mesh", resistance: "0,6 Ом", family: "Mesh", links: { "battlestar-baby": "++", "charon-baby": "++", veer: "++" } },
+  { id: "ni-80", name: "Испаритель Smoant Ni-80", resistance: "1,2 Ом", family: "Mesh", links: { "battlestar-baby": "++", "charon-baby": "++", veer: "++" } },
+  { id: "p1", name: "Испаритель Smoant P1 DL/RDL", resistance: "0,6 Ом", family: "P", links: { "pasito-mini": "+", "charon-baby-plus": "++" } },
+  { id: "p2", name: "Испаритель Smoant P2 DL/RDL", resistance: "0,8 Ом", family: "P", links: { "pasito-mini": "++", "charon-baby-plus": "+" } },
+  { id: "p3", name: "Испаритель Smoant P3 RDL/MTL", resistance: "1,0 Ом", family: "P", links: { "pasito-mini": "+", "charon-baby-plus": "++" } },
+  { id: "s1", name: "Испаритель Smoant Santi Coil S1 DL", resistance: "0,4 Ом", family: "Santi", links: { "pasito-mini": "+", "charon-baby-plus": "+", "knight40": "+", "santi-pod": "++", "t50": "+", "pasito-pro": "+" } },
+  { id: "s2", name: "Испаритель Smoant Santi Coil S2 RDL", resistance: "0,6 Ом", family: "Santi", links: { "pasito-mini": "++", "charon-baby-plus": "+", "knight40": "++", "santi-pod": "++", "t50": "+", "pasito-pro": "+" } },
+  { id: "s3", name: "Испаритель Smoant Santi Coil S3 MTL", resistance: "1,2 Ом", family: "Santi", links: { "pasito-mini": "+", "charon-baby-plus": "+", "knight40": "+", "santi-pod": "+", "t50": "+", "pasito-pro": "+" } },
+  { id: "s4", name: "Испаритель Smoant Santi Coil S4 DL", resistance: "0,35 Ом", family: "Santi", links: { "pasito-mini": "+", "charon-baby-plus": "++", "knight40": "+", "santi-pod": "+", "t50": "+", "pasito-pro": "+" } },
+  { id: "s5", name: "Испаритель Smoant Santi Coil S5 RDL", resistance: "0,55 Ом", family: "Santi", links: { "pasito-mini": "+", "charon-baby-plus": "+", "knight40": "+", "santi-pod": "+", "t50": "++", "pasito-pro": "+" } },
+  { id: "s6", name: "Испаритель Smoant Santi Coil S6 MTL", resistance: "1,1 Ом", family: "Santi", links: { "pasito-mini": "+", "charon-baby-plus": "++", "knight40": "+", "santi-pod": "+", "t50": "+", "pasito-pro": "+" } },
+  { id: "s-rba", name: "Испаритель Smoant Santi Coil S-RBA", resistance: "обслуживаемый", family: "Santi", links: { "pasito-mini": "+", "charon-baby-plus": "+", "knight40": "+", "santi-pod": "+", "t50": "+", "pasito-pro": "+" } },
+];
+
+const CARTRIDGES = [
+  { id: "pasito-cart", name: "Картридж Smoant Pasito", volume: "3мл", resistance: "0,6 + 1,4 Ом", replaceable: true, links: { pasito: "++" } },
+  { id: "pasito2-cart", name: "Картридж Smoant Pasito II", volume: "6мл", resistance: "без испарителя", replaceable: true, links: { pasito2: "++" } },
+  { id: "knight80-cart", name: "Картридж Smoant Knight 80", volume: "4мл", resistance: "0,3 + 0,4 Ом", replaceable: true, links: { knight80: "++" } },
+  { id: "baby-lf", name: "Картридж Smoant Baby LF", volume: "2мл", resistance: "0,6 Ом", replaceable: false, links: { "battlestar-baby": "+", "charon-baby": "+" } },
+  { id: "bb-cb", name: "Картридж Smoant BB/CB", volume: "2мл", resistance: "0,6 + 1,2 Ом", replaceable: false, links: { "battlestar-baby": "++", "charon-baby": "++" } },
+  { id: "veer-cart", name: "Картридж Smoant VEER", volume: "2,3мл", resistance: "без испарителя", replaceable: true, links: { veer: "++" } },
+  { id: "knight-q-cart", name: "Картридж Smoant Knight Q", volume: "3мл", resistance: "без испарителя", replaceable: true, links: { "knight-q": "++" } },
+  { id: "pasito-mini-cart", name: "Картридж Smoant Pasito MINI", volume: "3,5мл", resistance: "без испарителя", replaceable: true, links: { "pasito-mini": "++" } },
+  { id: "charon-baby-plus-cart", name: "Картридж Smoant Charon Baby Plus", volume: "3,5мл", resistance: "без испарителя", replaceable: true, links: { "charon-baby-plus": "++" } },
+  { id: "knight40-cart", name: "Картридж Smoant Knight 40", volume: "3,5мл", resistance: "без испарителя", replaceable: true, links: { knight40: "++" } },
+  { id: "santi-cart", name: "Картридж Smoant Santi", volume: "3,5мл", resistance: "без испарителя", replaceable: true, links: { "santi-pod": "++" } },
+  { id: "t50-cart", name: "Картридж Smoant T50", volume: "4мл", resistance: "без испарителя", replaceable: true, links: { t50: "++" } },
+  { id: "pasito-pro-cart", name: "Картридж Smoant Pasito Pro", volume: "4мл", resistance: "без испарителя", replaceable: true, links: { "pasito-pro": "++" } },
+  { id: "levin-06", name: "Картридж Smoant Levin", volume: "2мл", resistance: "0,6 Ом", replaceable: false, links: { levin: "++", "levin-pk": "+" } },
+  { id: "levin-08", name: "Картридж Smoant Levin", volume: "2мл", resistance: "0,8 Ом", replaceable: false, links: { levin: "++", "levin-pk": "++" } },
+  { id: "levin-10", name: "Картридж Smoant Levin", volume: "2мл", resistance: "1,0 Ом", replaceable: false, links: { levin: "++", "levin-pk": "+" } },
+  { id: "vikii-cart", name: "Картридж Smoant VIKII", volume: "2мл", resistance: "1,2 Ом", replaceable: false, links: { vikii: "++" } },
+  { id: "vikii-pro-10", name: "Картридж Smoant VIKII PRO", volume: "3мл", resistance: "1,0 Ом", replaceable: false, links: { "vikii-pro": "++" } },
+  { id: "vikii-pro-12", name: "Картридж Smoant VIKII PRO", volume: "3мл", resistance: "1,2 Ом", replaceable: false, links: { "vikii-pro": "++" } },
+];
+
+const ADAPTERS = [
+  { id: "adapter-pasito", name: "Адаптер Smoant под испарители Pasito", links: { pasito2: "+", knight80: "+" } },
+  { id: "adapter-knight80-510", name: "Адаптер Smoant Knight 80 на 510-коннектор", links: { pasito2: "+", knight80: "+" } },
+];
+
+// ============================================================
+// ЛОГИКА
+// ============================================================
+function normalize(str) {
+  return String(str).toLowerCase().replace(/ё/g, "е").replace(/\b(ii|iii|iv|v)\b/g, m => ({ ii: "2", iii: "3", iv: "4", v: "5" }[m] || m)).replace(/[^a-zа-я0-9]/g, "");
+}
+
+function getBadge(status) {
+  if (status === "++") return '<span class="badge badge-included">В комплекте</span>';
+  if (status === "+") return '<span class="badge badge-compatible">Совместимо</span>';
+  return "";
+}
+
+function deviceById(id) { return DEVICES.find(d => d.id === id); }
+
+const ALL_ITEMS = [
+  ...DEVICES.map(d => ({ kind: "device", data: d })),
+  ...COILS.map(c => ({ kind: "coil", data: c })),
+  ...CARTRIDGES.map(c => ({ kind: "cartridge", data: c })),
+  ...ADAPTERS.map(a => ({ kind: "adapter", data: a })),
+];
+
+const SEARCH_INDEX = ALL_ITEMS.map(item => ({ item, norm: normalize(item.data.name) }));
+
+function findMatches(query) {
+  const q = normalize(query);
+  if (!q) return [];
+  const substring = SEARCH_INDEX.filter(e => e.norm.includes(q));
+  if (substring.length) return substring.map(e => e.item);
+  return SEARCH_INDEX.filter(e => {
+    let i = 0;
+    for (const ch of e.norm) { if (ch === q[i]) i++; if (i === q.length) break; }
+    return i === q.length;
+  }).map(e => e.item);
+}
+
+const output = document.getElementById("output");
+const devicesSection = document.getElementById("devicesSection");
+const imageSection = document.getElementById("imageSection");
+const devicesGrid = document.getElementById("devicesGrid");
+const input = document.getElementById("search");
+const suggestionsBox = document.getElementById("suggestions");
+const themeToggle = document.getElementById("themeToggle");
+
+let activeSuggestion = -1;
+let currentSuggestions = [];
+
+// Переключение темы
+themeToggle.addEventListener("click", () => {
+  document.body.classList.toggle("light-theme");
+  const isLight = document.body.classList.contains("light-theme");
+  themeToggle.textContent = isLight ? "☀️" : "🌙";
+});
+
+// Рендер сетки устройств
+function renderDevicesGrid() {
+  devicesGrid.innerHTML = DEVICES.map(d => `
+    <div class="device-card" data-id="${d.id}">
+      <div class="device-img-wrap">
+        ${d.img && d.img !== "" ? `<img src="${d.img}" alt="${d.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">` : ''}
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" style="${d.img && d.img !== '' ? 'display:none;' : ''}">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+      </div>
+      <div class="dev-name">${d.name.replace('Smoant ', '')}</div>
+      ${d.battery ? `<div class="dev-battery">${d.battery}</div>` : ""}
+    </div>
+  `).join("");
+  
+  devicesGrid.querySelectorAll(".device-card").forEach(card => {
+    card.addEventListener("click", () => {
+      const dev = deviceById(card.dataset.id);
+      if (dev) {
+        renderDevice(dev);
+        devicesSection.style.display = "none";
+        imageSection.style.display = "none";
+        input.value = "";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  });
+}
+
+function showBackButton() {
+  const existing = document.querySelector(".back-btn");
+  if (existing) existing.remove();
+  const btn = document.createElement("button");
+  btn.className = "back-btn";
+  btn.innerHTML = "← Назад к выбору устройства";
+  btn.addEventListener("click", () => {
+    renderEmptyState();
+    devicesSection.style.display = "block";
+    imageSection.style.display = "block";
+    input.value = "";
+    output.innerHTML = "";
+    setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
+  });
+  output.before(btn);
+}
+
+function renderDevice(device) {
+  showBackButton();
+  const coils = COILS.filter(c => c.links[device.id]);
+  const carts = CARTRIDGES.filter(c => c.links[device.id]);
+  const adapters = ADAPTERS.filter(a => a.links[device.id]);
+
+  let html = `<div class="device-header">
+    <h2>${device.name}</h2>
+    ${device.battery ? `<p>${device.battery}</p>` : ""}
+  </div>`;
+
+  if (carts.length) {
+    html += `<div class="result-group"><h3 class="result-group-title">Картриджи</h3>`;
+    carts.forEach(c => {
+      const status = c.links[device.id];
+      html += `<div class="item-card">
+        <div class="item-header">
+          <div class="item-name">${c.name}</div>
+          ${getBadge(status)}
+        </div>
+        <div class="item-meta">${c.volume} · ${c.resistance} · ${c.replaceable ? "Испаритель заменяемый" : "Испаритель не заменяется (меняется целиком)"}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  if (coils.length) {
+    html += `<div class="result-group"><h3 class="result-group-title">Испарители</h3>`;
+    coils.forEach(c => {
+      const status = c.links[device.id];
+      html += `<div class="item-card">
+        <div class="item-header">
+          <div class="item-name">${c.name}</div>
+          ${getBadge(status)}
+        </div>
+        <div class="item-meta">${c.resistance} · Семейство: ${c.family}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  if (adapters.length) {
+    html += `<div class="result-group"><h3 class="result-group-title">Адаптеры</h3>`;
+    adapters.forEach(a => {
+      html += `<div class="item-card">
+        <div class="item-header">
+          <div class="item-name">${a.name}</div>
+          ${getBadge(a.links[device.id])}
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  output.innerHTML = html;
+}
+
+function renderCoil(coil) {
+  showBackButton();
+  const deviceIds = Object.keys(coil.links);
+  let html = `<div class="device-header">
+    <h2>${coil.name}</h2>
+    <p>${coil.resistance} · Семейство: ${coil.family}</p>
+  </div>
+  <div class="result-group"><h3 class="result-group-title">Совместимые устройства</h3>`;
+  deviceIds.forEach(id => {
+    const dev = deviceById(id);
+    if (!dev) return;
+    html += `<div class="item-card">
+      <div class="item-header">
+        <div class="item-name">${dev.name}</div>
+        ${getBadge(coil.links[id])}
+      </div>
+      ${dev.battery ? `<div class="item-meta">${dev.battery}</div>` : ""}
+    </div>`;
+  });
+  html += `</div>`;
+  output.innerHTML = html;
+}
+
+function renderCartridge(cart) {
+  showBackButton();
+  const deviceIds = Object.keys(cart.links);
+  let html = `<div class="device-header">
+    <h2>${cart.name}</h2>
+    <p>${cart.volume} · ${cart.resistance} · ${cart.replaceable ? "Испаритель заменяемый" : "Испаритель не заменяется (меняется целиком)"}</p>
+  </div>
+  <div class="result-group"><h3 class="result-group-title">Совместимые устройства</h3>`;
+  deviceIds.forEach(id => {
+    const dev = deviceById(id);
+    if (!dev) return;
+    html += `<div class="item-card">
+      <div class="item-header">
+        <div class="item-name">${dev.name}</div>
+        ${getBadge(cart.links[id])}
+      </div>
+      ${dev.battery ? `<div class="item-meta">${dev.battery}</div>` : ""}
+    </div>`;
+  });
+  html += `</div>`;
+  output.innerHTML = html;
+}
+
+function renderAdapter(adapter) {
+  showBackButton();
+  const deviceIds = Object.keys(adapter.links);
+  let html = `<div class="device-header"><h2>${adapter.name}</h2></div>
+  <div class="result-group"><h3 class="result-group-title">Совместимые устройства</h3>`;
+  deviceIds.forEach(id => {
+    const dev = deviceById(id);
+    if (!dev) return;
+    html += `<div class="item-card">
+      <div class="item-header">
+        <div class="item-name">${dev.name}</div>
+        ${getBadge(adapter.links[id])}
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  output.innerHTML = html;
+}
+
+function renderItem(item) {
+  if (!item) return;
+  devicesSection.style.display = "none";
+  imageSection.style.display = "none";
+  switch (item.kind) {
+    case "device": return renderDevice(item.data);
+    case "coil": return renderCoil(item.data);
+    case "cartridge": return renderCartridge(item.data);
+    case "adapter": return renderAdapter(item.data);
+  }
+}
+
+function renderEmptyState() {
+  output.innerHTML = "";
+  const existing = document.querySelector(".back-btn");
+  if (existing) existing.remove();
+  devicesSection.style.display = "block";
+  imageSection.style.display = "block";
+}
+
+// Автодополнение
+function showSuggestions(matches) {
+  currentSuggestions = matches.slice(0, 8);
+  activeSuggestion = -1;
+  if (!currentSuggestions.length) {
+    suggestionsBox.style.display = "none";
+    return;
+  }
+  suggestionsBox.innerHTML = currentSuggestions.map((item, i) =>
+    `<div class="suggestion-item" data-index="${i}">${item.data.name}</div>`
+  ).join("");
+  suggestionsBox.style.display = "block";
+  suggestionsBox.querySelectorAll(".suggestion-item").forEach(el => {
+    el.addEventListener("mousedown", e => {
+      e.preventDefault();
+      chooseSuggestion(Number(el.dataset.index));
+    });
+  });
+}
+
+function chooseSuggestion(i) {
+  const item = currentSuggestions[i];
+  if (!item) return;
+  input.value = item.data.name;
+  suggestionsBox.style.display = "none";
+  renderItem(item);
+}
+
+function updateSuggestions() {
+  const q = input.value.trim();
+  if (!q) { suggestionsBox.style.display = "none"; return; }
+  showSuggestions(findMatches(q));
+}
+
+input.addEventListener("input", () => {
+  updateSuggestions();
+  const q = input.value.trim();
+  if (!q) { renderEmptyState(); return; }
+  const matches = findMatches(q);
+  if (matches.length === 1) renderItem(matches[0]);
+  else if (matches.length > 1) {
+    devicesSection.style.display = "none";
+    imageSection.style.display = "none";
+    let html = `<div class="result-group"><h3 class="result-group-title">Найдено несколько — уточните запрос</h3>`;
+    matches.slice(0, 10).forEach(item => {
+      let typeStr = ""; let metaStr = "";
+      if (item.kind === "device") { typeStr = "Устройство"; metaStr = item.data.battery || ""; }
+      if (item.kind === "coil") { typeStr = "Испаритель"; metaStr = item.data.resistance; }
+      if (item.kind === "cartridge") { typeStr = "Картридж"; metaStr = item.data.volume; }
+      if (item.kind === "adapter") { typeStr = "Адаптер"; }
+      html += `<div class="item-card">
+        <div class="item-name">${item.data.name}</div>
+        <div class="item-meta">${typeStr} ${metaStr ? '· ' + metaStr : ''}</div>
+      </div>`;
+    });
+    html += `</div>`;
+    output.innerHTML = html;
+  } else {
+    devicesSection.style.display = "none";
+    imageSection.style.display = "none";
+    output.innerHTML = `<div class="empty-state">Ничего не найдено. Попробуйте изменить запрос.</div>`;
+  }
+});
+
+input.addEventListener("keydown", e => {
+  if (suggestionsBox.style.display === "none") return;
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    activeSuggestion = Math.min(activeSuggestion + 1, currentSuggestions.length - 1);
+    highlightActive();
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    activeSuggestion = Math.max(activeSuggestion - 1, 0);
+    highlightActive();
+  } else if (e.key === "Enter") {
+    if (activeSuggestion >= 0) { e.preventDefault(); chooseSuggestion(activeSuggestion); }
+  } else if (e.key === "Escape") {
+    suggestionsBox.style.display = "none";
+  }
+});
+
+function highlightActive() {
+  suggestionsBox.querySelectorAll(".suggestion-item").forEach((el, i) => {
+    el.classList.toggle("active", i === activeSuggestion);
+  });
+}
+
+input.addEventListener("blur", () => {
+  setTimeout(() => { suggestionsBox.style.display = "none"; }, 150);
+});
+
+input.addEventListener("focus", () => {
+  if (input.value.trim()) updateSuggestions();
+});
+
+// Старт
+renderDevicesGrid();
+renderEmptyState();
+</script>
+</body>
+</html>
