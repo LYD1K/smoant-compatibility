@@ -59,8 +59,24 @@
   }
   .wrap { max-width: 1000px; margin: 0 auto; padding: 48px 20px 120px; }
   
+  /* Sticky Header (Поиск + Фильтры) */
+  .sticky-header {
+    position: sticky;
+    top: 0;
+    background-color: var(--bg);
+    z-index: 50;
+    padding-top: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .sticky-header.scrolled {
+    border-color: var(--border);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+
   /* Header */
-  .header { text-align: center; margin-bottom: 40px; position: relative; }
+  .header { text-align: center; margin-bottom: 30px; position: relative; }
   .header h1 { font-size: 2.2rem; font-weight: 800; margin: 0 0 12px; letter-spacing: -0.03em; }
   .header p { color: var(--text-muted); font-size: 1.1rem; margin: 0; }
 
@@ -73,7 +89,7 @@
   .theme-toggle:hover { background: var(--card-hover); }
 
   /* Search Box */
-  .search-container { position: relative; margin-bottom: 24px; max-width: 600px; margin-left: auto; margin-right: auto; }
+  .search-container { position: relative; margin-bottom: 20px; max-width: 600px; margin-left: auto; margin-right: auto; }
   .search-input {
     width: 100%; padding: 16px 24px; font-size: 1.1rem; font-family: inherit;
     color: var(--text-main); background: var(--card); border: 2px solid transparent;
@@ -100,7 +116,7 @@
 
   /* Brand Filter */
   .brand-filter {
-    display: flex; justify-content: center; gap: 12px; margin-bottom: 32px; flex-wrap: wrap;
+    display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
   }
   .brand-btn {
     background: var(--card); border: 1px solid var(--border); color: var(--text-main);
@@ -124,15 +140,6 @@
     position: relative; overflow: hidden;
   }
   .device-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--accent); }
-
-  .compare-btn {
-    position: absolute; top: 10px; right: 10px; background: var(--bg-secondary);
-    border: 1px solid var(--border); border-radius: 50%; width: 32px; height: 32px;
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
-    font-size: 1.1rem; z-index: 2; transition: all 0.2s; color: var(--text-muted);
-  }
-  .compare-btn:hover { background: var(--border); color: var(--text-main); }
-  .compare-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
 
   .device-card .device-img-wrap {
     width: 120px; height: 120px; margin-bottom: 16px; display: flex;
@@ -159,6 +166,7 @@
   .item-name { font-weight: 600; font-size: 1.05rem; color: var(--text-main); margin: 0; }
   .item-meta { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
 
+  /* Device Specs */
   .device-specs {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px;
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
@@ -168,6 +176,7 @@
   .spec-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
   .spec-value { font-weight: 600; font-size: 1rem; color: var(--text-main); }
 
+  /* Summary */
   .summary-block {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 20px; margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 12px;
@@ -182,6 +191,7 @@
   }
   .summary-link:hover { background: var(--accent); color: white; }
 
+  /* Accordion */
   .accordion {
     border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px;
     background: var(--card); overflow: hidden;
@@ -305,23 +315,25 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="header">
-    <h1>Совместимость</h1>
-    <p>Узнайте, что с чем работает, за пару секунд</p>
-    <button class="theme-toggle" id="themeToggle" title="Переключить тему">🌙</button>
-  </div>
+  <div class="sticky-header" id="stickyHeader">
+    <div class="header">
+      <h1>Совместимость</h1>
+      <p>Узнайте, что с чем работает, за пару секунд</p>
+      <button class="theme-toggle" id="themeToggle" title="Переключить тему">🌙</button>
+    </div>
 
-  <div class="search-container">
-    <input type="text" id="search" class="search-input" placeholder="Поиск по названию..." autocomplete="off">
-    <div class="suggestions-box" id="suggestions"></div>
-    <div class="search-hint">Или выберите устройство из списка ниже</div>
-  </div>
+    <div class="search-container">
+      <input type="text" id="search" class="search-input" placeholder="Поиск по названию..." autocomplete="off">
+      <div class="suggestions-box" id="suggestions"></div>
+      <div class="search-hint">Или выберите устройство из списка ниже</div>
+    </div>
 
-  <div class="brand-filter" id="brandFilter">
-    <button class="brand-btn active" data-brand="all">Все</button>
-    <button class="brand-btn" data-brand="smoant">Smoant</button>
-    <button class="brand-btn" data-brand="vaporesso">Vaporesso</button>
-    <button class="brand-btn" data-brand="voopoo">Voopoo</button>
+    <div class="brand-filter" id="brandFilter">
+      <button class="brand-btn active" data-brand="all">Все (<span id="count-all">0</span>)</button>
+      <button class="brand-btn" data-brand="smoant">Smoant (<span id="count-smoant">0</span>)</button>
+      <button class="brand-btn" data-brand="vaporesso">Vaporesso (<span id="count-vaporesso">0</span>)</button>
+      <button class="brand-btn" data-brand="voopoo">Voopoo (<span id="count-voopoo">0</span>)</button>
+    </div>
   </div>
 
   <div id="output"></div>
@@ -372,126 +384,128 @@
 // ДАННЫЕ
 // ============================================================
 
-// 1. Smoant
+// 1. Smoant (добавлено поле activation)
 const SMOANT_DEVICES = [
-  { id: "smoant-pasito", brand: "smoant", name: "Smoant Pasito", battery: "1100mAh", img: "img/pasito.jpg", power: "10–25 Вт", cartridge: "3.0 мл", airflow: "Нет" },
-  { id: "smoant-pasito2", brand: "smoant", name: "Smoant Pasito II", battery: "2500mAh", img: "img/pasito2.jpg", power: "1–80 Вт", cartridge: "6.0 мл", airflow: "Есть" },
-  { id: "smoant-knight80", brand: "smoant", name: "Smoant Knight 80", battery: "Без АКБ", img: "img/knight80.jpg", power: "1–80 Вт", cartridge: "4.0 мл", airflow: "Есть" },
-  { id: "smoant-battlestar-baby", brand: "smoant", name: "Smoant Battlestar Baby", battery: "750mAh", img: "img/battlestar.jpg", power: "10/15 Вт (авто)", cartridge: "2.0 мл", airflow: "Есть" },
-  { id: "smoant-charon-baby", brand: "smoant", name: "Smoant Charon Baby", battery: "750mAh", img: "img/charon-baby.jpg", power: "10/15 Вт (авто)", cartridge: "2.0 мл", airflow: "Нет" },
-  { id: "smoant-veer", brand: "smoant", name: "Smoant VEER", battery: "750mAh", img: "img/veer.jpg", power: "10/15 Вт", cartridge: "2.3 мл", airflow: "Нет" },
-  { id: "smoant-knight-q", brand: "smoant", name: "Smoant Knight Q", battery: "1000mAh", img: "img/knight-q.jpg", power: "5–30 Вт", cartridge: "3.0 мл", airflow: "Есть" },
-  { id: "smoant-pasito-mini", brand: "smoant", name: "Smoant Pasito MINI", battery: "1100mAh", img: "img/pasito-mini.jpg", power: "5–30 Вт", cartridge: "3.5 мл", airflow: "Нет" },
-  { id: "smoant-charon-baby-plus", brand: "smoant", name: "Smoant Charon Baby Plus", battery: "1000mAh", img: "img/charon-baby-plus.jpg", power: "До 35 Вт", cartridge: "3.5 мл", airflow: "Есть" },
-  { id: "smoant-knight40", brand: "smoant", name: "Smoant Knight 40", battery: "1500mAh", img: "img/knight40.jpg", power: "1–40 Вт", cartridge: "3.5 мл", airflow: "Есть" },
-  { id: "smoant-santi-pod", brand: "smoant", name: "Smoant Santi Pod", battery: "1100mAh", img: "img/santi-pod.jpg", power: "1–40 Вт", cartridge: "3.5 мл", airflow: "Есть" },
-  { id: "smoant-t50", brand: "smoant", name: "Smoant T50", battery: "1500mAh", img: "img/t50.jpg", power: "1–50 Вт", cartridge: "4.0 мл", airflow: "Есть" },
-  { id: "smoant-pasito-pro", brand: "smoant", name: "Smoant Pasito Pro", battery: "1500mAh", img: "img/pasito-pro.jpg", power: "1–50 Вт", cartridge: "4.0 мл", airflow: "Есть" },
-  { id: "smoant-levin", brand: "smoant", name: "Smoant Levin", battery: "1000mAh", img: "img/levin.jpg", power: "5–30 Вт", cartridge: "2.0 мл", airflow: "Есть" },
-  { id: "smoant-levin-pk", brand: "smoant", name: "Smoant Levin PK", battery: "1000mAh", img: "img/levin-pk.jpg", power: "1–25 Вт", cartridge: "3.0 мл", airflow: "Есть" },
-  { id: "smoant-vikii", brand: "smoant", name: "Smoant VIKII", battery: "370mAh", img: "img/vikii.jpg", power: "До 25 Вт", cartridge: "2.0 мл", airflow: "Нет" },
-  { id: "smoant-vikii-pro", brand: "smoant", name: "Smoant VIKII PRO", battery: "700mAh", img: "img/vikii-pro.jpg", power: "10 Вт (авто)", cartridge: "3.0 мл", airflow: "Есть" },
+  { id: "smoant-pasito", brand: "smoant", name: "Smoant Pasito", battery: "1100mAh", img: "img/pasito.jpg", power: "10–25 Вт", cartridge: "3.0 мл", airflow: "Нет", activation: "Кнопка" },
+  { id: "smoant-pasito2", brand: "smoant", name: "Smoant Pasito II", battery: "2500mAh", img: "img/pasito2.jpg", power: "1–80 Вт", cartridge: "6.0 мл", airflow: "Есть", activation: "Кнопка" },
+  { id: "smoant-knight80", brand: "smoant", name: "Smoant Knight 80", battery: "Без АКБ", img: "img/knight80.jpg", power: "1–80 Вт", cartridge: "4.0 мл", airflow: "Есть", activation: "Кнопка" },
+  { id: "smoant-battlestar-baby", brand: "smoant", name: "Smoant Battlestar Baby", battery: "750mAh", img: "img/battlestar.jpg", power: "10/15 Вт (авто)", cartridge: "2.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "smoant-charon-baby", brand: "smoant", name: "Smoant Charon Baby", battery: "750mAh", img: "img/charon-baby.jpg", power: "10/15 Вт (авто)", cartridge: "2.0 мл", airflow: "Нет", activation: "Автоматическая" },
+  { id: "smoant-veer", brand: "smoant", name: "Smoant VEER", battery: "750mAh", img: "img/veer.jpg", power: "10/15 Вт", cartridge: "2.3 мл", airflow: "Нет", activation: "Автоматическая" },
+  { id: "smoant-knight-q", brand: "smoant", name: "Smoant Knight Q", battery: "1000mAh", img: "img/knight-q.jpg", power: "5–30 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "smoant-pasito-mini", brand: "smoant", name: "Smoant Pasito MINI", battery: "1100mAh", img: "img/pasito-mini.jpg", power: "5–30 Вт", cartridge: "3.5 мл", airflow: "Нет", activation: "Кнопка" },
+  { id: "smoant-charon-baby-plus", brand: "smoant", name: "Smoant Charon Baby Plus", battery: "1000mAh", img: "img/charon-baby-plus.jpg", power: "До 35 Вт", cartridge: "3.5 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "smoant-knight40", brand: "smoant", name: "Smoant Knight 40", battery: "1500mAh", img: "img/knight40.jpg", power: "1–40 Вт", cartridge: "3.5 мл", airflow: "Есть", activation: "Кнопка" },
+  { id: "smoant-santi-pod", brand: "smoant", name: "Smoant Santi Pod", battery: "1100mAh", img: "img/santi-pod.jpg", power: "1–40 Вт", cartridge: "3.5 мл", airflow: "Есть", activation: "Кнопка" },
+  { id: "smoant-t50", brand: "smoant", name: "Smoant T50", battery: "1500mAh", img: "img/t50.jpg", power: "1–50 Вт", cartridge: "4.0 мл", airflow: "Есть", activation: "Кнопка" },
+  { id: "smoant-pasito-pro", brand: "smoant", name: "Smoant Pasito Pro", battery: "1500mAh", img: "img/pasito-pro.jpg", power: "1–50 Вт", cartridge: "4.0 мл", airflow: "Есть", activation: "Кнопка" },
+  { id: "smoant-levin", brand: "smoant", name: "Smoant Levin", battery: "1000mAh", img: "img/levin.jpg", power: "5–30 Вт", cartridge: "2.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "smoant-levin-pk", brand: "smoant", name: "Smoant Levin PK", battery: "1000mAh", img: "img/levin-pk.jpg", power: "1–25 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Кнопка" },
+  { id: "smoant-vikii", brand: "smoant", name: "Smoant VIKII", battery: "370mAh", img: "img/vikii.jpg", power: "До 25 Вт", cartridge: "2.0 мл", airflow: "Нет", activation: "Автоматическая" },
+  { id: "smoant-vikii-pro", brand: "smoant", name: "Smoant VIKII PRO", battery: "700mAh", img: "img/vikii-pro.jpg", power: "10 Вт (авто)", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
 ];
 
-// 2. Vaporesso (XROS)
+// 2. Vaporesso (XROS) (добавлено поле activation)
 const VAPORESSO_DEVICES = [
-  { id: "vaporesso-xros6", brand: "vaporesso", name: "Vaporesso XROS 6", battery: "1200mAh", img: "img/vaporesso-xros6.jpg", power: "до 30 Вт", cartridge: "3.0 мл", airflow: "Есть" },
-  { id: "vaporesso-xros6-mini", brand: "vaporesso", name: "Vaporesso XROS 6 Mini", battery: "1000mAh", img: "img/vaporesso-xros6-mini.jpg", power: "до 25 Вт", cartridge: "2.0 мл", airflow: "Есть" },
-  { id: "vaporesso-xros5", brand: "vaporesso", name: "Vaporesso XROS 5", battery: "1200mAh", img: "img/vaporesso-xros5.jpg", power: "до 30 Вт", cartridge: "3.0 мл", airflow: "Есть" },
-  { id: "vaporesso-xros5-mini", brand: "vaporesso", name: "Vaporesso XROS 5 Mini", battery: "1000mAh", img: "img/vaporesso-xros5-mini.jpg", power: "до 25 Вт", cartridge: "2.0 мл", airflow: "Есть" },
-  { id: "vaporesso-xros5-nano", brand: "vaporesso", name: "Vaporesso XROS 5 Nano", battery: "800mAh", img: "img/vaporesso-xros5-nano.jpg", power: "до 22 Вт", cartridge: "2.0 мл", airflow: "Нет" },
-  { id: "vaporesso-xros4", brand: "vaporesso", name: "Vaporesso XROS 4", battery: "1000mAh", img: "img/vaporesso-xros4.jpg", power: "до 30 Вт", cartridge: "3.0 мл", airflow: "Есть" },
-  { id: "vaporesso-xros4-mini", brand: "vaporesso", name: "Vaporesso XROS 4 Mini", battery: "1000mAh", img: "img/vaporesso-xros4-mini.jpg", power: "до 25 Вт", cartridge: "2.0 мл", airflow: "Есть" },
-  { id: "vaporesso-xros3", brand: "vaporesso", name: "Vaporesso XROS 3", battery: "1000mAh", img: "img/vaporesso-xros3.jpg", power: "до 30 Вт", cartridge: "2.0 мл", airflow: "Есть" },
-  { id: "vaporesso-xros3-mini", brand: "vaporesso", name: "Vaporesso XROS 3 Mini", battery: "1000mAh", img: "img/vaporesso-xros3-mini.jpg", power: "до 25 Вт", cartridge: "2.0 мл", airflow: "Нет" },
-  { id: "vaporesso-xros-pro", brand: "vaporesso", name: "Vaporesso XROS Pro", battery: "1200mAh", img: "img/vaporesso-xros-pro.jpg", power: "до 30 Вт", cartridge: "2.0 мл", airflow: "Есть" },
-  { id: "vaporesso-xros-pro2", brand: "vaporesso", name: "Vaporesso XROS Pro 2", battery: "1200mAh", img: "img/vaporesso-xros-pro2.jpg", power: "до 35 Вт", cartridge: "2.0 мл", airflow: "Есть" },
+  { id: "vaporesso-xros6", brand: "vaporesso", name: "Vaporesso XROS 6", battery: "1200mAh", img: "img/vaporesso-xros6.jpg", power: "до 30 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "vaporesso-xros6-mini", brand: "vaporesso", name: "Vaporesso XROS 6 Mini", battery: "1000mAh", img: "img/vaporesso-xros6-mini.jpg", power: "до 25 Вт", cartridge: "2.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "vaporesso-xros5", brand: "vaporesso", name: "Vaporesso XROS 5", battery: "1200mAh", img: "img/vaporesso-xros5.jpg", power: "до 30 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "vaporesso-xros5-mini", brand: "vaporesso", name: "Vaporesso XROS 5 Mini", battery: "1000mAh", img: "img/vaporesso-xros5-mini.jpg", power: "до 25 Вт", cartridge: "2.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "vaporesso-xros5-nano", brand: "vaporesso", name: "Vaporesso XROS 5 Nano", battery: "800mAh", img: "img/vaporesso-xros5-nano.jpg", power: "до 22 Вт", cartridge: "2.0 мл", airflow: "Нет", activation: "Автоматическая" },
+  { id: "vaporesso-xros4", brand: "vaporesso", name: "Vaporesso XROS 4", battery: "1000mAh", img: "img/vaporesso-xros4.jpg", power: "до 30 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "vaporesso-xros4-mini", brand: "vaporesso", name: "Vaporesso XROS 4 Mini", battery: "1000mAh", img: "img/vaporesso-xros4-mini.jpg", power: "до 25 Вт", cartridge: "2.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "vaporesso-xros3", brand: "vaporesso", name: "Vaporesso XROS 3", battery: "1000mAh", img: "img/vaporesso-xros3.jpg", power: "до 30 Вт", cartridge: "2.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "vaporesso-xros3-mini", brand: "vaporesso", name: "Vaporesso XROS 3 Mini", battery: "1000mAh", img: "img/vaporesso-xros3-mini.jpg", power: "до 25 Вт", cartridge: "2.0 мл", airflow: "Нет", activation: "Автоматическая" },
+  { id: "vaporesso-xros-pro", brand: "vaporesso", name: "Vaporesso XROS Pro", battery: "1200mAh", img: "img/vaporesso-xros-pro.jpg", power: "до 30 Вт", cartridge: "2.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "vaporesso-xros-pro2", brand: "vaporesso", name: "Vaporesso XROS Pro 2", battery: "1200mAh", img: "img/vaporesso-xros-pro2.jpg", power: "до 35 Вт", cartridge: "2.0 мл", airflow: "Есть", activation: "Автоматическая" },
 ];
 
-// 3. Voopoo (VMATE и DRAG)
+// 3. Voopoo (VMATE и DRAG) (добавлено поле activation)
 const VOOPOO_DEVICES = [
   // VMATE
-  { id: "voopoo-vmate-pro", brand: "voopoo", name: "Voopoo VMATE Pro", battery: "1200mAh", img: "img/voopoo-vmate-pro.jpg", power: "до 25 Вт", cartridge: "3.0 мл", airflow: "Есть" },
-  { id: "voopoo-vmate-pro2", brand: "voopoo", name: "Voopoo VMATE PRO 2", battery: "1200mAh", img: "img/voopoo-vmate-pro2.jpg", power: "до 25 Вт", cartridge: "3.0 мл", airflow: "Есть" },
-  { id: "voopoo-vmate-max", brand: "voopoo", name: "Voopoo VMATE MAX", battery: "1500mAh", img: "img/voopoo-vmate-max.jpg", power: "до 30 Вт", cartridge: "3.0 мл", airflow: "Есть" },
-  { id: "voopoo-vmate-max2", brand: "voopoo", name: "Voopoo VMATE MAX 2", battery: "1500mAh", img: "img/voopoo-vmate-max2.jpg", power: "до 30 Вт", cartridge: "3.0 мл", airflow: "Есть" },
-  { id: "voopoo-vmate-mini", brand: "voopoo", name: "Voopoo VMATE Mini", battery: "900mAh", img: "img/voopoo-vmate-mini.jpg", power: "до 18 Вт", cartridge: "3.0 мл", airflow: "Есть" },
-  { id: "voopoo-vmate-i3", brand: "voopoo", name: "Voopoo VMATE i3", battery: "800mAh", img: "img/voopoo-vmate-i3.jpg", power: "до 16 Вт", cartridge: "3.0 мл", airflow: "Есть" },
-  { id: "voopoo-vmate-e", brand: "voopoo", name: "Voopoo VMATE E", battery: "1200mAh", img: "img/voopoo-vmate-e.jpg", power: "до 20 Вт", cartridge: "3.0 мл", airflow: "Есть" },
-  { id: "voopoo-vmate-e2", brand: "voopoo", name: "Voopoo VMATE E2", battery: "1200mAh", img: "img/voopoo-vmate-e2.jpg", power: "до 20 Вт", cartridge: "3.0 мл", airflow: "Есть" },
+  { id: "voopoo-vmate-pro", brand: "voopoo", name: "Voopoo VMATE Pro", battery: "1200mAh", img: "img/voopoo-vmate-pro.jpg", power: "до 25 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "voopoo-vmate-pro2", brand: "voopoo", name: "Voopoo VMATE PRO 2", battery: "1200mAh", img: "img/voopoo-vmate-pro2.jpg", power: "до 25 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "voopoo-vmate-max", brand: "voopoo", name: "Voopoo VMATE MAX", battery: "1500mAh", img: "img/voopoo-vmate-max.jpg", power: "до 30 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "voopoo-vmate-max2", brand: "voopoo", name: "Voopoo VMATE MAX 2", battery: "1500mAh", img: "img/voopoo-vmate-max2.jpg", power: "до 30 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "voopoo-vmate-mini", brand: "voopoo", name: "Voopoo VMATE Mini", battery: "900mAh", img: "img/voopoo-vmate-mini.jpg", power: "до 18 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "voopoo-vmate-i3", brand: "voopoo", name: "Voopoo VMATE i3", battery: "800mAh", img: "img/voopoo-vmate-i3.jpg", power: "до 16 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "voopoo-vmate-e", brand: "voopoo", name: "Voopoo VMATE E", battery: "1200mAh", img: "img/voopoo-vmate-e.jpg", power: "до 20 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
+  { id: "voopoo-vmate-e2", brand: "voopoo", name: "Voopoo VMATE E2", battery: "1200mAh", img: "img/voopoo-vmate-e2.jpg", power: "до 20 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
   // DRAG
-  { id: "voopoo-drag5", brand: "voopoo", name: "Voopoo DRAG 5", battery: "18650 / 21700", img: "img/voopoo-drag5.jpg", power: "до 80 Вт", cartridge: "5.0 мл", airflow: "Есть" },
-  { id: "voopoo-drag6", brand: "voopoo", name: "Voopoo DRAG 6", battery: "18650 / 21700", img: "img/voopoo-drag6.jpg", power: "до 80 Вт", cartridge: "5.0 мл", airflow: "Есть" },
-  { id: "voopoo-drag-x2", brand: "voopoo", name: "Voopoo DRAG X2", battery: "18650 / 21700", img: "img/voopoo-drag-x2.jpg", power: "до 80 Вт", cartridge: "5.0 мл", airflow: "Есть" },
-  { id: "voopoo-drag-x3", brand: "voopoo", name: "Voopoo DRAG X3", battery: "18650 / 21700", img: "img/voopoo-drag-x3.jpg", power: "до 80 Вт", cartridge: "5.0 мл", airflow: "Есть" },
-  { id: "voopoo-drag-s3", brand: "voopoo", name: "Voopoo DRAG S3", battery: "2500mAh", img: "img/voopoo-drag-s3.jpg", power: "до 80 Вт", cartridge: "5.0 мл", airflow: "Есть" },
-  { id: "voopoo-drag-h40-pro", brand: "voopoo", name: "Voopoo DRAG H40 Pro", battery: "1500mAh", img: "img/voopoo-drag-h40-pro.jpg", power: "до 40 Вт", cartridge: "5.0 мл", airflow: "Есть" },
+  { id: "voopoo-drag5", brand: "voopoo", name: "Voopoo DRAG 5", battery: "18650 / 21700", img: "img/voopoo-drag5.jpg", power: "до 80 Вт", cartridge: "5.0 мл", airflow: "Есть", activation: "Кнопка" },
+  { id: "voopoo-drag6", brand: "voopoo", name: "Voopoo DRAG 6", battery: "18650 / 21700", img: "img/voopoo-drag6.jpg", power: "до 80 Вт", cartridge: "5.0 мл", airflow: "Есть", activation: "Кнопка" },
+  { id: "voopoo-drag-x2", brand: "voopoo", name: "Voopoo DRAG X2", battery: "18650 / 21700", img: "img/voopoo-drag-x2.jpg", power: "до 80 Вт", cartridge: "5.0 мл", airflow: "Есть", activation: "Кнопка" },
+  { id: "voopoo-drag-x3", brand: "voopoo", name: "Voopoo DRAG X3", battery: "18650 / 21700", img: "img/voopoo-drag-x3.jpg", power: "до 80 Вт", cartridge: "5.0 мл", airflow: "Есть", activation: "Кнопка" },
+  { id: "voopoo-drag-s3", brand: "voopoo", name: "Voopoo DRAG S3", battery: "2500mAh", img: "img/voopoo-drag-s3.jpg", power: "до 80 Вт", cartridge: "5.0 мл", airflow: "Есть", activation: "Кнопка" },
+  { id: "voopoo-drag-h40-pro", brand: "voopoo", name: "Voopoo DRAG H40 Pro", battery: "1500mAh", img: "img/voopoo-drag-h40-pro.jpg", power: "до 40 Вт", cartridge: "5.0 мл", airflow: "Есть", activation: "Кнопка" },
 ];
 
 const DEVICES = [...SMOANT_DEVICES, ...VAPORESSO_DEVICES, ...VOOPOO_DEVICES];
 
-// --- Картриджи и испарители (упрощенно, так как для новых брендов это чаще всего одна общая платформа) ---
-// В реальности это нужно будет детализировать (например, все испарители PnP X или все поды XROS)
-// Для теста мы создадим одну общую "сущность" для каждого семейства.
-
+// --- Картриджи и испарители (добавлено поле drawType) ---
 const PLATFORMS = [
-  // Smoant (мы уже детально расписали выше)
-  { id: "smoant-pasito-dtl", type: "coil", name: "Испаритель Smoant Pasito DTL", meta: "0,6 Ом · Семейство: Pasito", family: "Smoant Pasito", links: { "smoant-pasito": "++", "smoant-pasito2": "+", "smoant-knight80": "+" } },
-  { id: "smoant-pasito-mtl", type: "coil", name: "Испаритель Smoant Pasito MTL", meta: "1,4 Ом · Семейство: Pasito", family: "Smoant Pasito", links: { "smoant-pasito": "++", "smoant-pasito2": "+", "smoant-knight80": "+" } },
-  { id: "smoant-k1", type: "coil", name: "Испаритель Smoant K1", meta: "0,3 Ом · Семейство: K", family: "Smoant K", links: { "smoant-pasito2": "++", "smoant-knight80": "++" } },
-  { id: "smoant-k2", type: "coil", name: "Испаритель Smoant K2", meta: "0,4 Ом · Семейство: K", family: "Smoant K", links: { "smoant-pasito2": "+", "smoant-knight80": "++" } },
-  { id: "smoant-k3", type: "coil", name: "Испаритель Smoant K3", meta: "0,6 Ом · Семейство: K", family: "Smoant K", links: { "smoant-pasito2": "++", "smoant-knight80": "+" } },
-  { id: "smoant-k-rba", type: "coil", name: "Испаритель Smoant K-RBA", meta: "0,3–2,0 Ом · Семейство: K", family: "Smoant K", links: { "smoant-pasito2": "+", "smoant-knight80": "+" } },
-  { id: "smoant-mesh", type: "coil", name: "Испаритель Smoant Mesh", meta: "0,6 Ом · Семейство: Mesh", family: "Smoant Mesh", links: { "smoant-battlestar-baby": "++", "smoant-charon-baby": "++", "smoant-veer": "++" } },
-  { id: "smoant-ni80", type: "coil", name: "Испаритель Smoant Ni-80", meta: "1,2 Ом · Семейство: Mesh", family: "Smoant Mesh", links: { "smoant-battlestar-baby": "++", "smoant-charon-baby": "++", "smoant-veer": "++" } },
-  { id: "smoant-p1", type: "coil", name: "Испаритель Smoant P1 DL/RDL", meta: "0,6 Ом · Семейство: P", family: "Smoant P", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "++" } },
-  { id: "smoant-p2", type: "coil", name: "Испаритель Smoant P2 DL/RDL", meta: "0,8 Ом · Семейство: P", family: "Smoant P", links: { "smoant-pasito-mini": "++", "smoant-charon-baby-plus": "+" } },
-  { id: "smoant-p3", type: "coil", name: "Испаритель Smoant P3 RDL/MTL", meta: "1,0 Ом · Семейство: P", family: "Smoant P", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "++" } },
-  { id: "smoant-s1", type: "coil", name: "Испаритель Smoant Santi Coil S1 DL", meta: "0,4 Ом · Семейство: Santi", family: "Smoant Santi", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "+", "smoant-knight40": "+", "smoant-santi-pod": "++", "smoant-t50": "+", "smoant-pasito-pro": "+" } },
-  { id: "smoant-s2", type: "coil", name: "Испаритель Smoant Santi Coil S2 RDL", meta: "0,6 Ом · Семейство: Santi", family: "Smoant Santi", links: { "smoant-pasito-mini": "++", "smoant-charon-baby-plus": "+", "smoant-knight40": "++", "smoant-santi-pod": "++", "smoant-t50": "+", "smoant-pasito-pro": "+" } },
-  { id: "smoant-s3", type: "coil", name: "Испаритель Smoant Santi Coil S3 MTL", meta: "1,2 Ом · Семейство: Santi", family: "Smoant Santi", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "+", "smoant-knight40": "+", "smoant-santi-pod": "+", "smoant-t50": "+", "smoant-pasito-pro": "+" } },
-  { id: "smoant-s4", type: "coil", name: "Испаритель Smoant Santi Coil S4 DL", meta: "0,35 Ом · Семейство: Santi", family: "Smoant Santi", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "++", "smoant-knight40": "+", "smoant-santi-pod": "+", "smoant-t50": "+", "smoant-pasito-pro": "+" } },
-  { id: "smoant-s5", type: "coil", name: "Испаритель Smoant Santi Coil S5 RDL", meta: "0,55 Ом · Семейство: Santi", family: "Smoant Santi", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "+", "smoant-knight40": "+", "smoant-santi-pod": "+", "smoant-t50": "++", "smoant-pasito-pro": "+" } },
-  { id: "smoant-s6", type: "coil", name: "Испаритель Smoant Santi Coil S6 MTL", meta: "1,1 Ом · Семейство: Santi", family: "Smoant Santi", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "++", "smoant-knight40": "+", "smoant-santi-pod": "+", "smoant-t50": "+", "smoant-pasito-pro": "+" } },
-  { id: "smoant-srba", type: "coil", name: "Испаритель Smoant Santi Coil S-RBA", meta: "обслуживаемый · Семейство: Santi", family: "Smoant Santi", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "+", "smoant-knight40": "+", "smoant-santi-pod": "+", "smoant-t50": "+", "smoant-pasito-pro": "+" } },
+  // Smoant (испарители)
+  { id: "smoant-pasito-dtl", type: "coil", name: "Испаритель Smoant Pasito DTL", meta: "0,6 Ом · Семейство: Pasito", drawType: "DL", family: "Smoant Pasito", links: { "smoant-pasito": "++", "smoant-pasito2": "+", "smoant-knight80": "+" } },
+  { id: "smoant-pasito-mtl", type: "coil", name: "Испаритель Smoant Pasito MTL", meta: "1,4 Ом · Семейство: Pasito", drawType: "MTL", family: "Smoant Pasito", links: { "smoant-pasito": "++", "smoant-pasito2": "+", "smoant-knight80": "+" } },
+  { id: "smoant-k1", type: "coil", name: "Испаритель Smoant K1", meta: "0,3 Ом · Семейство: K", drawType: "DL", family: "Smoant K", links: { "smoant-pasito2": "++", "smoant-knight80": "++" } },
+  { id: "smoant-k2", type: "coil", name: "Испаритель Smoant K2", meta: "0,4 Ом · Семейство: K", drawType: "RDL", family: "Smoant K", links: { "smoant-pasito2": "+", "smoant-knight80": "++" } },
+  { id: "smoant-k3", type: "coil", name: "Испаритель Smoant K3", meta: "0,6 Ом · Семейство: K", drawType: "RDL", family: "Smoant K", links: { "smoant-pasito2": "++", "smoant-knight80": "+" } },
+  { id: "smoant-k-rba", type: "coil", name: "Испаритель Smoant K-RBA", meta: "0,3–2,0 Ом · Семейство: K", drawType: "RBA", family: "Smoant K", links: { "smoant-pasito2": "+", "smoant-knight80": "+" } },
+  { id: "smoant-mesh", type: "coil", name: "Испаритель Smoant Mesh", meta: "0,6 Ом · Семейство: Mesh", drawType: "RDL", family: "Smoant Mesh", links: { "smoant-battlestar-baby": "++", "smoant-charon-baby": "++", "smoant-veer": "++" } },
+  { id: "smoant-ni80", type: "coil", name: "Испаритель Smoant Ni-80", meta: "1,2 Ом · Семейство: Mesh", drawType: "MTL", family: "Smoant Mesh", links: { "smoant-battlestar-baby": "++", "smoant-charon-baby": "++", "smoant-veer": "++" } },
+  { id: "smoant-p1", type: "coil", name: "Испаритель Smoant P1 DL/RDL", meta: "0,6 Ом · Семейство: P", drawType: "DL/RDL", family: "Smoant P", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "++" } },
+  { id: "smoant-p2", type: "coil", name: "Испаритель Smoant P2 DL/RDL", meta: "0,8 Ом · Семейство: P", drawType: "DL/RDL", family: "Smoant P", links: { "smoant-pasito-mini": "++", "smoant-charon-baby-plus": "+" } },
+  { id: "smoant-p3", type: "coil", name: "Испаритель Smoant P3 RDL/MTL", meta: "1,0 Ом · Семейство: P", drawType: "RDL/MTL", family: "Smoant P", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "++" } },
+  { id: "smoant-s1", type: "coil", name: "Испаритель Smoant Santi Coil S1 DL", meta: "0,4 Ом · Семейство: Santi", drawType: "DL", family: "Smoant Santi", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "+", "smoant-knight40": "+", "smoant-santi-pod": "++", "smoant-t50": "+", "smoant-pasito-pro": "+" } },
+  { id: "smoant-s2", type: "coil", name: "Испаритель Smoant Santi Coil S2 RDL", meta: "0,6 Ом · Семейство: Santi", drawType: "RDL", family: "Smoant Santi", links: { "smoant-pasito-mini": "++", "smoant-charon-baby-plus": "+", "smoant-knight40": "++", "smoant-santi-pod": "++", "smoant-t50": "+", "smoant-pasito-pro": "+" } },
+  { id: "smoant-s3", type: "coil", name: "Испаритель Smoant Santi Coil S3 MTL", meta: "1,2 Ом · Семейство: Santi", drawType: "MTL", family: "Smoant Santi", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "+", "smoant-knight40": "+", "smoant-santi-pod": "+", "smoant-t50": "+", "smoant-pasito-pro": "+" } },
+  { id: "smoant-s4", type: "coil", name: "Испаритель Smoant Santi Coil S4 DL", meta: "0,35 Ом · Семейство: Santi", drawType: "DL", family: "Smoant Santi", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "++", "smoant-knight40": "+", "smoant-santi-pod": "+", "smoant-t50": "+", "smoant-pasito-pro": "+" } },
+  { id: "smoant-s5", type: "coil", name: "Испаритель Smoant Santi Coil S5 RDL", meta: "0,55 Ом · Семейство: Santi", drawType: "RDL", family: "Smoant Santi", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "+", "smoant-knight40": "+", "smoant-santi-pod": "+", "smoant-t50": "++", "smoant-pasito-pro": "+" } },
+  { id: "smoant-s6", type: "coil", name: "Испаритель Smoant Santi Coil S6 MTL", meta: "1,1 Ом · Семейство: Santi", drawType: "MTL", family: "Smoant Santi", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "++", "smoant-knight40": "+", "smoant-santi-pod": "+", "smoant-t50": "+", "smoant-pasito-pro": "+" } },
+  { id: "smoant-srba", type: "coil", name: "Испаритель Smoant Santi Coil S-RBA", meta: "обслуживаемый · Семейство: Santi", drawType: "RBA", family: "Smoant Santi", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "+", "smoant-knight40": "+", "smoant-santi-pod": "+", "smoant-t50": "+", "smoant-pasito-pro": "+" } },
   
   // Картриджи Smoant
-  { id: "smoant-c-pasito", type: "cartridge", name: "Картридж Smoant Pasito", meta: "3мл · 0,6 + 1,4 Ом · Испаритель заменяемый", links: { "smoant-pasito": "++" } },
-  { id: "smoant-c-pasito2", type: "cartridge", name: "Картридж Smoant Pasito II", meta: "6мл · без испарителя · Испаритель заменяемый", links: { "smoant-pasito2": "++" } },
-  { id: "smoant-c-knight80", type: "cartridge", name: "Картридж Smoant Knight 80", meta: "4мл · 0,3 + 0,4 Ом · Испаритель заменяемый", links: { "smoant-knight80": "++" } },
-  { id: "smoant-c-babylf", type: "cartridge", name: "Картридж Smoant Baby LF", meta: "2мл · 0,6 Ом · Меняется целиком", links: { "smoant-battlestar-baby": "+", "smoant-charon-baby": "+" } },
-  { id: "smoant-c-bbcb", type: "cartridge", name: "Картридж Smoant BB/CB", meta: "2мл · 0,6 + 1,2 Ом · Меняется целиком", links: { "smoant-battlestar-baby": "++", "smoant-charon-baby": "++" } },
-  { id: "smoant-c-veer", type: "cartridge", name: "Картридж Smoant VEER", meta: "2,3мл · без испарителя · Испаритель заменяемый", links: { "smoant-veer": "++" } },
-  { id: "smoant-c-knightq", type: "cartridge", name: "Картридж Smoant Knight Q", meta: "3мл · без испарителя · Испаритель заменяемый", links: { "smoant-knight-q": "++" } },
-  { id: "smoant-c-pasitomini", type: "cartridge", name: "Картридж Smoant Pasito MINI", meta: "3,5мл · без испарителя · Испаритель заменяемый", links: { "smoant-pasito-mini": "++" } },
-  { id: "smoant-c-charonplus", type: "cartridge", name: "Картридж Smoant Charon Baby Plus", meta: "3,5мл · без испарителя · Испаритель заменяемый", links: { "smoant-charon-baby-plus": "++" } },
-  { id: "smoant-c-knight40", type: "cartridge", name: "Картридж Smoant Knight 40", meta: "3,5мл · без испарителя · Испаритель заменяемый", links: { "smoant-knight40": "++" } },
-  { id: "smoant-c-santi", type: "cartridge", name: "Картридж Smoant Santi", meta: "3,5мл · без испарителя · Испаритель заменяемый", links: { "smoant-santi-pod": "++" } },
-  { id: "smoant-c-t50", type: "cartridge", name: "Картридж Smoant T50", meta: "4мл · без испарителя · Испаритель заменяемый", links: { "smoant-t50": "++" } },
-  { id: "smoant-c-pasitopro", type: "cartridge", name: "Картридж Smoant Pasito Pro", meta: "4мл · без испарителя · Испаритель заменяемый", links: { "smoant-pasito-pro": "++" } },
-  { id: "smoant-c-levin06", type: "cartridge", name: "Картридж Smoant Levin", meta: "2мл · 0,6 Ом · Меняется целиком", links: { "smoant-levin": "++", "smoant-levin-pk": "+" } },
-  { id: "smoant-c-levin08", type: "cartridge", name: "Картридж Smoant Levin", meta: "2мл · 0,8 Ом · Меняется целиком", links: { "smoant-levin": "++", "smoant-levin-pk": "++" } },
-  { id: "smoant-c-levin10", type: "cartridge", name: "Картридж Smoant Levin", meta: "2мл · 1,0 Ом · Меняется целиком", links: { "smoant-levin": "++", "smoant-levin-pk": "+" } },
-  { id: "smoant-c-vikii", type: "cartridge", name: "Картридж Smoant VIKII", meta: "2мл · 1,2 Ом · Меняется целиком", links: { "smoant-vikii": "++" } },
-  { id: "smoant-c-vikiipro10", type: "cartridge", name: "Картридж Smoant VIKII PRO", meta: "3мл · 1,0 Ом · Меняется целиком", links: { "smoant-vikii-pro": "++" } },
-  { id: "smoant-c-vikiipro12", type: "cartridge", name: "Картридж Smoant VIKII PRO", meta: "3мл · 1,2 Ом · Меняется целиком", links: { "smoant-vikii-pro": "++" } },
+  { id: "smoant-c-pasito", type: "cartridge", name: "Картридж Smoant Pasito", meta: "3мл · 0,6 + 1,4 Ом · Испаритель заменяемый", drawType: "DL/MTL", links: { "smoant-pasito": "++" } },
+  { id: "smoant-c-pasito2", type: "cartridge", name: "Картридж Smoant Pasito II", meta: "6мл · без испарителя · Испаритель заменяемый", drawType: "Универсальный", links: { "smoant-pasito2": "++" } },
+  { id: "smoant-c-knight80", type: "cartridge", name: "Картридж Smoant Knight 80", meta: "4мл · 0,3 + 0,4 Ом · Испаритель заменяемый", drawType: "DL/RDL", links: { "smoant-knight80": "++" } },
+  { id: "smoant-c-babylf", type: "cartridge", name: "Картридж Smoant Baby LF", meta: "2мл · 0,6 Ом · Меняется целиком", drawType: "MTL", links: { "smoant-battlestar-baby": "+", "smoant-charon-baby": "+" } },
+  { id: "smoant-c-bbcb", type: "cartridge", name: "Картридж Smoant BB/CB", meta: "2мл · 0,6 + 1,2 Ом · Меняется целиком", drawType: "MTL", links: { "smoant-battlestar-baby": "++", "smoant-charon-baby": "++" } },
+  { id: "smoant-c-veer", type: "cartridge", name: "Картридж Smoant VEER", meta: "2,3мл · без испарителя · Испаритель заменяемый", drawType: "MTL", links: { "smoant-veer": "++" } },
+  { id: "smoant-c-knightq", type: "cartridge", name: "Картридж Smoant Knight Q", meta: "3мл · без испарителя · Испаритель заменяемый", drawType: "MTL", links: { "smoant-knight-q": "++" } },
+  { id: "smoant-c-pasitomini", type: "cartridge", name: "Картридж Smoant Pasito MINI", meta: "3,5мл · без испарителя · Испаритель заменяемый", drawType: "RDL", links: { "smoant-pasito-mini": "++" } },
+  { id: "smoant-c-charonplus", type: "cartridge", name: "Картридж Smoant Charon Baby Plus", meta: "3,5мл · без испарителя · Испаритель заменяемый", drawType: "DL/RDL", links: { "smoant-charon-baby-plus": "++" } },
+  { id: "smoant-c-knight40", type: "cartridge", name: "Картридж Smoant Knight 40", meta: "3,5мл · без испарителя · Испаритель заменяемый", drawType: "RDL", links: { "smoant-knight40": "++" } },
+  { id: "smoant-c-santi", type: "cartridge", name: "Картридж Smoant Santi", meta: "3,5мл · без испарителя · Испаритель заменяемый", drawType: "MTL/RDL", links: { "smoant-santi-pod": "++" } },
+  { id: "smoant-c-t50", type: "cartridge", name: "Картридж Smoant T50", meta: "4мл · без испарителя · Испаритель заменяемый", drawType: "DL/RDL", links: { "smoant-t50": "++" } },
+  { id: "smoant-c-pasitopro", type: "cartridge", name: "Картридж Smoant Pasito Pro", meta: "4мл · без испарителя · Испаритель заменяемый", drawType: "MTL/RDL", links: { "smoant-pasito-pro": "++" } },
+  { id: "smoant-c-levin06", type: "cartridge", name: "Картридж Smoant Levin", meta: "2мл · 0,6 Ом · Меняется целиком", drawType: "MTL", links: { "smoant-levin": "++", "smoant-levin-pk": "+" } },
+  { id: "smoant-c-levin08", type: "cartridge", name: "Картридж Smoant Levin", meta: "2мл · 0,8 Ом · Меняется целиком", drawType: "MTL", links: { "smoant-levin": "++", "smoant-levin-pk": "++" } },
+  { id: "smoant-c-levin10", type: "cartridge", name: "Картридж Smoant Levin", meta: "2мл · 1,0 Ом · Меняется целиком", drawType: "MTL", links: { "smoant-levin": "++", "smoant-levin-pk": "+" } },
+  { id: "smoant-c-vikii", type: "cartridge", name: "Картридж Smoant VIKII", meta: "2мл · 1,2 Ом · Меняется целиком", drawType: "MTL", links: { "smoant-vikii": "++" } },
+  { id: "smoant-c-vikiipro10", type: "cartridge", name: "Картридж Smoant VIKII PRO", meta: "3мл · 1,0 Ом · Меняется целиком", drawType: "MTL", links: { "smoant-vikii-pro": "++" } },
+  { id: "smoant-c-vikiipro12", type: "cartridge", name: "Картридж Smoant VIKII PRO", meta: "3мл · 1,2 Ом · Меняется целиком", drawType: "MTL", links: { "smoant-vikii-pro": "++" } },
   
   // Адаптеры Smoant
-  { id: "smoant-a-pasito", type: "adapter", name: "Адаптер Smoant под испарители Pasito", meta: "", links: { "smoant-pasito2": "+", "smoant-knight80": "+" } },
-  { id: "smoant-a-knight80", type: "adapter", name: "Адаптер Smoant Knight 80 на 510-коннектор", meta: "", links: { "smoant-pasito2": "+", "smoant-knight80": "+" } },
+  { id: "smoant-a-pasito", type: "adapter", name: "Адаптер Smoant под испарители Pasito", meta: "", drawType: "-", links: { "smoant-pasito2": "+", "smoant-knight80": "+" } },
+  { id: "smoant-a-knight80", type: "adapter", name: "Адаптер Smoant Knight 80 на 510-коннектор", meta: "", drawType: "-", links: { "smoant-pasito2": "+", "smoant-knight80": "+" } },
 
   // Vaporesso (XROS)
-  { id: "vaporesso-xros-cart-04", type: "cartridge", name: "Картридж Vaporesso XROS", meta: "0.4 Ω · 2мл · Испаритель встроен", links: { "vaporesso-xros6": "+", "vaporesso-xros5": "+", "vaporesso-xros4": "+", "vaporesso-xros3": "+", "vaporesso-xros-pro": "+", "vaporesso-xros6-mini": "+", "vaporesso-xros5-mini": "+", "vaporesso-xros5-nano": "+", "vaporesso-xros4-mini": "+", "vaporesso-xros3-mini": "+", "vaporesso-xros-pro2": "+" } },
-  { id: "vaporesso-xros-cart-08", type: "cartridge", name: "Картридж Vaporesso XROS", meta: "0.8 Ω · 2мл · Испаритель встроен", links: { "vaporesso-xros6": "++", "vaporesso-xros5": "++", "vaporesso-xros4": "++", "vaporesso-xros3": "++", "vaporesso-xros-pro": "++", "vaporesso-xros6-mini": "++", "vaporesso-xros5-mini": "++", "vaporesso-xros5-nano": "++", "vaporesso-xros4-mini": "++", "vaporesso-xros3-mini": "++", "vaporesso-xros-pro2": "++" } },
+  { id: "vaporesso-xros-cart-04", type: "cartridge", name: "Картридж Vaporesso XROS", meta: "0.4 Ω · 2мл · Испаритель встроен", drawType: "RDL", links: { "vaporesso-xros6": "+", "vaporesso-xros5": "+", "vaporesso-xros4": "+", "vaporesso-xros3": "+", "vaporesso-xros-pro": "+", "vaporesso-xros6-mini": "+", "vaporesso-xros5-mini": "+", "vaporesso-xros5-nano": "+", "vaporesso-xros4-mini": "+", "vaporesso-xros3-mini": "+", "vaporesso-xros-pro2": "+" } },
+  { id: "vaporesso-xros-cart-06", type: "cartridge", name: "Картридж Vaporesso XROS", meta: "0.6 Ω · 2мл · Испаритель встроен", drawType: "RDL/MTL", links: { "vaporesso-xros6": "+", "vaporesso-xros5": "+", "vaporesso-xros4": "+", "vaporesso-xros3": "+", "vaporesso-xros-pro": "+", "vaporesso-xros6-mini": "+", "vaporesso-xros5-mini": "+", "vaporesso-xros5-nano": "+", "vaporesso-xros4-mini": "+", "vaporesso-xros3-mini": "+", "vaporesso-xros-pro2": "+" } },
+  { id: "vaporesso-xros-cart-08", type: "cartridge", name: "Картридж Vaporesso XROS", meta: "0.8 Ω · 2мл · Испаритель встроен", drawType: "MTL", links: { "vaporesso-xros6": "++", "vaporesso-xros5": "++", "vaporesso-xros4": "++", "vaporesso-xros3": "++", "vaporesso-xros-pro": "++", "vaporesso-xros6-mini": "++", "vaporesso-xros5-mini": "++", "vaporesso-xros5-nano": "++", "vaporesso-xros4-mini": "++", "vaporesso-xros3-mini": "++", "vaporesso-xros-pro2": "++" } },
+  { id: "vaporesso-xros-cart-10", type: "cartridge", name: "Картридж Vaporesso XROS", meta: "1.0 Ω · 2мл · Испаритель встроен", drawType: "MTL", links: { "vaporesso-xros6": "+", "vaporesso-xros5": "+", "vaporesso-xros4": "+", "vaporesso-xros3": "+", "vaporesso-xros-pro": "+", "vaporesso-xros6-mini": "+", "vaporesso-xros5-mini": "+", "vaporesso-xros5-nano": "+", "vaporesso-xros4-mini": "+", "vaporesso-xros3-mini": "+", "vaporesso-xros-pro2": "+" } },
+  { id: "vaporesso-xros-cart-12", type: "cartridge", name: "Картридж Vaporesso XROS", meta: "1.2 Ω · 2мл · Испаритель встроен", drawType: "MTL", links: { "vaporesso-xros6": "+", "vaporesso-xros5": "+", "vaporesso-xros4": "+", "vaporesso-xros3": "+", "vaporesso-xros-pro": "+", "vaporesso-xros6-mini": "+", "vaporesso-xros5-mini": "+", "vaporesso-xros5-nano": "+", "vaporesso-xros4-mini": "+", "vaporesso-xros3-mini": "+", "vaporesso-xros-pro2": "+" } },
 
   // Voopoo (VMATE)
-  { id: "voopoo-vmate-cart-07", type: "cartridge", name: "Картридж Voopoo VMATE", meta: "0.7 Ω · 3мл · Испаритель встроен", links: { "voopoo-vmate-pro": "++", "voopoo-vmate-pro2": "++", "voopoo-vmate-max": "++", "voopoo-vmate-max2": "++", "voopoo-vmate-mini": "++", "voopoo-vmate-i3": "++", "voopoo-vmate-e": "++", "voopoo-vmate-e2": "++" } },
-  { id: "voopoo-vmate-cart-10", type: "cartridge", name: "Картридж Voopoo VMATE", meta: "1.0 Ω · 3мл · Испаритель встроен", links: { "voopoo-vmate-pro": "+", "voopoo-vmate-pro2": "+", "voopoo-vmate-max": "+", "voopoo-vmate-max2": "+", "voopoo-vmate-mini": "+", "voopoo-vmate-i3": "+", "voopoo-vmate-e": "+", "voopoo-vmate-e2": "+" } },
+  { id: "voopoo-vmate-cart-04", type: "cartridge", name: "Картридж Voopoo VMATE", meta: "0.4 Ω · 3мл · Испаритель встроен", drawType: "RDL", links: { "voopoo-vmate-pro": "+", "voopoo-vmate-pro2": "+", "voopoo-vmate-max": "+", "voopoo-vmate-max2": "+", "voopoo-vmate-mini": "+", "voopoo-vmate-i3": "+", "voopoo-vmate-e": "+", "voopoo-vmate-e2": "+" } },
+  { id: "voopoo-vmate-cart-07", type: "cartridge", name: "Картридж Voopoo VMATE", meta: "0.7 Ω · 3мл · Испаритель встроен", drawType: "MTL", links: { "voopoo-vmate-pro": "++", "voopoo-vmate-pro2": "++", "voopoo-vmate-max": "++", "voopoo-vmate-max2": "++", "voopoo-vmate-mini": "++", "voopoo-vmate-i3": "++", "voopoo-vmate-e": "++", "voopoo-vmate-e2": "++" } },
+  { id: "voopoo-vmate-cart-10", type: "cartridge", name: "Картридж Voopoo VMATE", meta: "1.0 Ω · 3мл · Испаритель встроен", drawType: "MTL", links: { "voopoo-vmate-pro": "+", "voopoo-vmate-pro2": "+", "voopoo-vmate-max": "+", "voopoo-vmate-max2": "+", "voopoo-vmate-mini": "+", "voopoo-vmate-i3": "+", "voopoo-vmate-e": "+", "voopoo-vmate-e2": "+" } },
+  { id: "voopoo-vmate-cart-12", type: "cartridge", name: "Картридж Voopoo VMATE", meta: "1.2 Ω · 3мл · Испаритель встроен", drawType: "MTL", links: { "voopoo-vmate-pro": "+", "voopoo-vmate-pro2": "+", "voopoo-vmate-max": "+", "voopoo-vmate-max2": "+", "voopoo-vmate-mini": "+", "voopoo-vmate-i3": "+", "voopoo-vmate-e": "+", "voopoo-vmate-e2": "+" } },
 
   // Voopoo (DRAG - PnP X)
-  { id: "voopoo-pnpx-cart", type: "cartridge", name: "Картридж Voopoo PnP X", meta: "5мл · Испаритель заменяемый", links: { "voopoo-drag5": "++", "voopoo-drag6": "++", "voopoo-drag-x2": "++", "voopoo-drag-x3": "++", "voopoo-drag-s3": "++", "voopoo-drag-h40-pro": "++" } },
-  { id: "voopoo-pnpx-03", type: "coil", name: "Испаритель Voopoo PnP X 0.3 Ω", meta: "0.3 Ω · Семейство: PnP X", family: "PnP X", links: { "voopoo-drag5": "+", "voopoo-drag6": "+", "voopoo-drag-x2": "+", "voopoo-drag-x3": "+", "voopoo-drag-s3": "+", "voopoo-drag-h40-pro": "+" } },
-  { id: "voopoo-pnpx-06", type: "coil", name: "Испаритель Voopoo PnP X 0.6 Ω", meta: "0.6 Ω · Семейство: PnP X", family: "PnP X", links: { "voopoo-drag5": "+", "voopoo-drag6": "+", "voopoo-drag-x2": "+", "voopoo-drag-x3": "+", "voopoo-drag-s3": "+", "voopoo-drag-h40-pro": "+" } },
+  { id: "voopoo-pnpx-cart", type: "cartridge", name: "Картридж Voopoo PnP X", meta: "5мл · Испаритель заменяемый", drawType: "DL/MTL", links: { "voopoo-drag5": "++", "voopoo-drag6": "++", "voopoo-drag-x2": "++", "voopoo-drag-x3": "++", "voopoo-drag-s3": "++", "voopoo-drag-h40-pro": "++" } },
+  { id: "voopoo-pnpx-03", type: "coil", name: "Испаритель Voopoo PnP X 0.3 Ω", meta: "0.3 Ω · Семейство: PnP X", drawType: "DL/RDL", family: "PnP X", links: { "voopoo-drag5": "+", "voopoo-drag6": "+", "voopoo-drag-x2": "+", "voopoo-drag-x3": "+", "voopoo-drag-s3": "+", "voopoo-drag-h40-pro": "+" } },
+  { id: "voopoo-pnpx-06", type: "coil", name: "Испаритель Voopoo PnP X 0.6 Ω", meta: "0.6 Ω · Семейство: PnP X", drawType: "MTL", family: "PnP X", links: { "voopoo-drag5": "+", "voopoo-drag6": "+", "voopoo-drag-x2": "+", "voopoo-drag-x3": "+", "voopoo-drag-s3": "+", "voopoo-drag-h40-pro": "+" } },
 ];
 
 // ============================================================
@@ -511,7 +525,15 @@ function deviceById(id) { return DEVICES.find(d => d.id === id); }
 
 let currentBrand = 'all';
 
-// Рендер сетки устройств с учетом бренда
+// Подсчет устройств для кнопок
+function updateCounts() {
+  document.getElementById('count-all').textContent = DEVICES.length;
+  document.getElementById('count-smoant').textContent = DEVICES.filter(d => d.brand === 'smoant').length;
+  document.getElementById('count-vaporesso').textContent = DEVICES.filter(d => d.brand === 'vaporesso').length;
+  document.getElementById('count-voopoo').textContent = DEVICES.filter(d => d.brand === 'voopoo').length;
+}
+
+// Рендер сетки устройств
 function renderDevicesGrid() {
   const filtered = currentBrand === 'all' ? DEVICES : DEVICES.filter(d => d.brand === currentBrand);
   
@@ -535,7 +557,7 @@ function renderDevicesGrid() {
         renderDevice(dev);
         devicesSection.style.display = "none";
         imageSection.style.display = "none";
-        document.querySelector('.brand-filter').style.display = "none";
+        document.getElementById('stickyHeader').style.display = "none";
         input.value = "";
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -553,6 +575,16 @@ document.querySelectorAll('.brand-btn').forEach(btn => {
   });
 });
 
+// Sticky Header логика
+window.addEventListener('scroll', () => {
+  const header = document.getElementById('stickyHeader');
+  if (window.scrollY > 50) {
+    header.classList.add('scrolled');
+  } else {
+    header.classList.remove('scrolled');
+  }
+});
+
 // Отрисовка устройства
 function showBackButton() {
   const existing = document.querySelector(".back-btn");
@@ -564,7 +596,7 @@ function showBackButton() {
     renderEmptyState();
     devicesSection.style.display = "block";
     imageSection.style.display = "block";
-    document.querySelector('.brand-filter').style.display = "flex";
+    document.getElementById('stickyHeader').style.display = "block";
     input.value = "";
     output.innerHTML = "";
     setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
@@ -597,6 +629,7 @@ function renderDevice(device) {
     <div class="spec-item"><div class="spec-label">Аккумулятор</div><div class="spec-value">${device.battery || 'Н/Д'}</div></div>
     <div class="spec-item"><div class="spec-label">Картридж</div><div class="spec-value">${device.cartridge || 'Н/Д'}</div></div>
     <div class="spec-item"><div class="spec-label">Обдув</div><div class="spec-value">${device.airflow || 'Н/Д'}</div></div>
+    <div class="spec-item"><div class="spec-label">Активация</div><div class="spec-value">${device.activation || 'Н/Д'}</div></div>
   </div>`;
 
   html += `<div class="summary-block">
@@ -631,7 +664,7 @@ function renderDevice(device) {
       const status = c.links[device.id];
       html += `<div class="item-card">
         <div class="item-header"><div class="item-name">${c.name}</div>${getBadge(status)}</div>
-        <div class="item-meta">${c.meta}</div>
+        <div class="item-meta">${c.meta} · <span style="color:var(--accent);">${c.drawType}</span></div>
       </div>`;
     });
     html += `</div></div>`;
@@ -648,7 +681,7 @@ function renderDevice(device) {
       const status = c.links[device.id];
       html += `<div class="item-card">
         <div class="item-header"><div class="item-name">${c.name}</div>${getBadge(status)}</div>
-        <div class="item-meta">${c.meta}</div>
+        <div class="item-meta">${c.meta} · <span style="color:var(--accent);">${c.drawType}</span></div>
       </div>`;
     });
     html += `</div></div>`;
@@ -688,7 +721,7 @@ function renderEmptyState() {
   if (existing) existing.remove();
   devicesSection.style.display = "block";
   imageSection.style.display = "block";
-  document.querySelector('.brand-filter').style.display = "flex";
+  document.getElementById('stickyHeader').style.display = "block";
 }
 
 // Поиск
@@ -730,7 +763,7 @@ themeToggle.addEventListener("click", () => {
   themeToggle.textContent = isLight ? "☀️" : "🌙";
 });
 
-// ... (функции renderCoil, renderCartridge, renderAdapter и showSuggestions остаются без изменений)
+// ... (функции renderCoil, renderCartridge, renderAdapter остаются без изменений из прошлого кода)
 function renderCoil(coil) { /* ... */ }
 function renderCartridge(cart) { /* ... */ }
 function renderAdapter(adapter) { /* ... */ }
@@ -739,9 +772,8 @@ function renderItem(item) {
   if (!item) return;
   devicesSection.style.display = "none";
   imageSection.style.display = "none";
-  document.querySelector('.brand-filter').style.display = "none";
+  document.getElementById('stickyHeader').style.display = "none";
   
-  // Упрощенная логика для демонстрации: если это устройство, показываем его, иначе — заглушку
   if (item.kind === "device") {
      renderDevice(item.data);
   } else {
@@ -749,7 +781,6 @@ function renderItem(item) {
   }
 }
 
-// Автодополнение
 function showSuggestions(matches) {
   currentSuggestions = matches.slice(0, 8);
   activeSuggestion = -1;
@@ -792,7 +823,6 @@ input.addEventListener("input", () => {
   else if (matches.length > 1) {
     devicesSection.style.display = "none";
     imageSection.style.display = "none";
-    document.querySelector('.brand-filter').style.display = "none";
     let html = `<div class="result-group"><h3 class="result-group-title">Найдено несколько — уточните запрос</h3>`;
     matches.slice(0, 10).forEach(item => {
       let typeStr = ""; let metaStr = "";
@@ -810,7 +840,6 @@ input.addEventListener("input", () => {
   } else {
     devicesSection.style.display = "none";
     imageSection.style.display = "none";
-    document.querySelector('.brand-filter').style.display = "none";
     output.innerHTML = `<div class="empty-state">Ничего не найдено. Попробуйте изменить запрос.</div>`;
   }
 });
@@ -847,6 +876,7 @@ input.addEventListener("focus", () => {
 });
 
 // Старт
+updateCounts();
 renderDevicesGrid();
 renderEmptyState();
 </script>
