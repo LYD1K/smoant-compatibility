@@ -6,37 +6,39 @@
 <title>Совместимость электронных сигарет</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0f172a;
-    --bg-secondary: #1e293b;
-    --card: #1e293b;
-    --card-hover: #334155;
+    --bg: #0b1120;
+    --bg-secondary: #151e31;
+    --card: #1a243a;
+    --card-hover: #24304b;
     --text-main: #f1f5f9;
-    --text-muted: #94a3b8;
+    --text-muted: #8fa3bf;
     --accent: #3b82f6;
-    --accent-hover: #60a5fa;
-    --border: #334155;
+    --accent-glow: rgba(59, 130, 246, 0.4);
+    --accent-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    --border: #2a3752;
     --success-bg: rgba(34, 197, 94, 0.15);
     --success-text: #4ade80;
     --info-bg: rgba(59, 130, 246, 0.15);
     --info-text: #60a5fa;
-    --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
-    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.4);
-    --radius: 12px;
-    --img-placeholder: #0f172a;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.5);
+    --radius: 14px;
+    --img-placeholder: #0b1120;
   }
   
   body.light-theme {
-    --bg: #f8fafc;
+    --bg: #fcfcf9;
     --bg-secondary: #ffffff;
     --card: #ffffff;
-    --card-hover: #f1f5f9;
-    --text-main: #0f172a;
+    --card-hover: #f8fafc;
+    --text-main: #1e293b;
     --text-muted: #64748b;
     --accent: #3b82f6;
-    --accent-hover: #2563eb;
+    --accent-glow: rgba(59, 130, 246, 0.2);
+    --accent-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
     --border: #e2e8f0;
     --success-bg: #dcfce7;
     --success-text: #166534;
@@ -59,23 +61,39 @@
   }
   .wrap { max-width: 1000px; margin: 0 auto; padding: 48px 20px 120px; }
   
+  /* 3. Стеклянный эффект (Glassmorphism) для шапки */
   .sticky-header {
     position: sticky;
     top: 0;
-    background-color: var(--bg);
+    background-color: rgba(11, 17, 32, 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     z-index: 50;
     padding-top: 20px;
     padding-bottom: 20px;
     border-bottom: 1px solid transparent;
-    transition: border-color 0.3s, box-shadow 0.3s;
+    transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s;
+  }
+  body.light-theme .sticky-header {
+    background-color: rgba(252, 252, 249, 0.8);
   }
   .sticky-header.scrolled {
     border-color: var(--border);
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
   }
 
+  /* 4. Улучшенная типографика */
   .header { text-align: center; margin-bottom: 30px; position: relative; }
-  .header h1 { font-size: 2.2rem; font-weight: 800; margin: 0 0 12px; letter-spacing: -0.03em; }
+  .header h1 { 
+    font-size: 2.4rem; 
+    font-weight: 800; 
+    margin: 0 0 12px; 
+    letter-spacing: -0.03em;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
   .header p { color: var(--text-muted); font-size: 1.1rem; margin: 0; }
 
   .theme-toggle {
@@ -86,21 +104,25 @@
   }
   .theme-toggle:hover { background: var(--card-hover); }
 
+  /* Поиск */
   .search-container { position: relative; margin-bottom: 20px; max-width: 600px; margin-left: auto; margin-right: auto; }
   .search-input {
     width: 100%; padding: 16px 24px; font-size: 1.1rem; font-family: inherit;
     color: var(--text-main); background: var(--card); border: 2px solid transparent;
     border-radius: var(--radius); box-shadow: var(--shadow-md); outline: none;
-    transition: all 0.2s ease; position: relative; z-index: 2;
+    transition: all 0.3s ease; position: relative; z-index: 2;
   }
   .search-input::placeholder { color: var(--text-muted); opacity: 0.6; }
-  .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15); }
+  .search-input:focus { 
+    border-color: var(--accent); 
+    box-shadow: 0 0 0 4px var(--accent-glow), 0 8px 20px rgba(0,0,0,0.2); 
+  }
   .search-hint { font-size: 0.85rem; color: var(--text-muted); margin-top: 10px; padding-left: 4px; text-align: center; position: relative; z-index: 1; }
 
   .suggestions-box {
     position: absolute; top: calc(100% + 8px); left: 0; right: 0;
     background: var(--card); border: 1px solid var(--border);
-    border-radius: var(--radius); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+    border-radius: var(--radius); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.4);
     max-height: 300px; overflow-y: auto; z-index: 10; display: none;
   }
   .suggestion-item {
@@ -110,6 +132,7 @@
   .suggestion-item:last-child { border-bottom: none; }
   .suggestion-item:hover, .suggestion-item.active { background: var(--card-hover); color: var(--accent-hover); font-weight: 500; }
 
+  /* Фильтры брендов */
   .brand-filter {
     display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
   }
@@ -119,39 +142,71 @@
     transition: all 0.2s;
   }
   .brand-btn:hover { background: var(--card-hover); }
-  .brand-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+  .brand-btn.active { 
+    background: var(--accent-gradient); 
+    color: white; 
+    border-color: transparent;
+    box-shadow: 0 4px 12px var(--accent-glow);
+  }
 
+  /* Сетка устройств */
   .devices-section { margin-top: 24px; }
   .devices-grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;
   }
   
+  /* 2. Красивые карточки устройств */
   .device-card {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 16px; cursor: pointer; transition: all 0.2s ease; display: flex;
-    flex-direction: column; align-items: center; text-align: center;
+    padding: 20px; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+    display: flex; flex-direction: column; align-items: center; text-align: center;
     position: relative; overflow: hidden;
   }
-  .device-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--accent); }
+  .device-card:hover { 
+    transform: translateY(-6px); 
+    box-shadow: 0 12px 24px -8px var(--accent-glow);
+    border-color: var(--accent);
+  }
+  .device-card::before {
+    content: ''; position: absolute; inset: 0;
+    border-radius: var(--radius); padding: 1px;
+    background: var(--accent-gradient);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0; transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .device-card:hover::before { opacity: 1; }
 
   .device-card .device-img-wrap {
     width: 120px; height: 120px; margin-bottom: 16px; display: flex;
     align-items: center; justify-content: center; background: var(--bg-secondary);
     border-radius: 16px; overflow: hidden; border: 1px solid var(--border); transition: all 0.2s ease;
   }
-  .device-card:hover .device-img-wrap { border-color: var(--accent); box-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
+  .device-card:hover .device-img-wrap { border-color: var(--accent); box-shadow: 0 0 15px var(--accent-glow); }
   .device-card .device-img-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
   .device-card .device-img-wrap svg { width: 48px; height: 48px; color: var(--text-muted); opacity: 0.5; }
   .device-card .dev-name { font-weight: 600; font-size: 0.95rem; color: var(--text-main); margin: 0; line-height: 1.3; }
   .device-card .dev-battery { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
 
-  .result-group { margin-bottom: 24px; animation: fadeIn 0.3s ease; }
+  /* 6. Адаптивность карточек на мобильных */
+  @media (max-width: 600px) {
+    .devices-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .device-card { padding: 12px; }
+    .device-card .device-img-wrap { width: 90px; height: 90px; margin-bottom: 10px; }
+    .device-card .dev-name { font-size: 0.85rem; }
+    .header h1 { font-size: 1.8rem; }
+  }
+
+  /* Остальные стили (результаты, характеристики, аккордеоны) */
+  .result-group { margin-bottom: 24px; animation: fadeIn 0.4s ease-out; }
   .result-group-title { font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin: 0 0 16px; padding-left: 4px; }
   
   .item-card {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 16px 20px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
-    transition: transform 0.2s, box-shadow 0.2s; position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s; position: relative; overflow: hidden;
   }
   .item-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); background: var(--card-hover); }
   .item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
@@ -161,7 +216,7 @@
   .device-specs {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px;
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 20px; margin-bottom: 24px; animation: fadeIn 0.3s ease;
+    padding: 20px; margin-bottom: 24px; animation: fadeIn 0.4s ease-out;
   }
   .spec-item { text-align: center; }
   .spec-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
@@ -183,8 +238,9 @@
 
   .accordion {
     border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px;
-    background: var(--card); overflow: hidden;
+    background: var(--card); overflow: hidden; transition: all 0.2s;
   }
+  .accordion:hover { border-color: var(--border); }
   .accordion-header {
     padding: 16px 20px; cursor: pointer; display: flex; justify-content: space-between;
     align-items: center; font-weight: 600; font-size: 1rem; color: var(--text-main);
@@ -194,23 +250,29 @@
   .accordion-header .arrow { transition: transform 0.3s; font-size: 0.8rem; color: var(--text-muted); }
   .accordion.open .accordion-header .arrow { transform: rotate(180deg); }
   .accordion-content { display: none; padding: 0 20px 20px; border-top: 1px solid var(--border); }
-  .accordion.open .accordion-content { display: block; }
+  .accordion.open .accordion-content { display: block; animation: slideDown 0.3s ease-out; }
   .accordion-content .item-card { background: var(--bg-secondary); }
 
+  /* 5. Микроанимации для бейджей */
   .badge {
     display: inline-flex; align-items: center; font-size: 0.75rem; font-weight: 700;
     padding: 4px 10px; border-radius: 6px; white-space: nowrap; letter-spacing: 0.02em;
   }
-  .badge-included { background: var(--success-bg); color: var(--success-text); }
+  .badge-included { 
+    background: var(--success-bg); 
+    color: var(--success-text); 
+    animation: pulseGlow 2s infinite;
+  }
   .badge-compatible { background: var(--info-bg); color: var(--info-text); }
 
   .device-header {
     background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
     color: white; border-radius: var(--radius); padding: 24px; margin-bottom: 24px;
-    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); position: relative; overflow: hidden;
-    animation: fadeIn 0.3s ease; display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2); position: relative; overflow: hidden;
+    animation: fadeIn 0.4s ease-out; display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+    border: 1px solid rgba(255,255,255,0.05);
   }
-  body.light-theme .device-header { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+  body.light-theme .device-header { background: var(--accent-gradient); border-color: transparent; }
   
   .device-header-img {
     width: 80px; height: 80px; background: white; border-radius: 12px;
@@ -230,7 +292,7 @@
     border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 500;
     margin-bottom: 20px; transition: all 0.2s; font-family: inherit;
   }
-  .back-btn:hover { background: var(--card-hover); border-color: var(--accent); }
+  .back-btn:hover { background: var(--card-hover); border-color: var(--accent); color: var(--accent); }
 
   .empty-state {
     text-align: center; padding: 48px 24px; background: var(--card);
@@ -260,46 +322,13 @@
 
   .disclaimer { margin-top: 48px; font-size: 0.8rem; color: var(--text-muted); text-align: center; line-height: 1.5; }
 
-  .compare-bar {
-    position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
-    border-top: 1px solid var(--border); padding: 16px 24px; display: flex;
-    justify-content: space-between; align-items: center; transform: translateY(100%);
-    transition: transform 0.3s ease; z-index: 100; box-shadow: 0 -4px 6px -1px rgba(0,0,0,0.3);
-  }
-  .compare-bar.active { transform: translateY(0); }
-  .compare-bar-info { font-size: 0.95rem; color: var(--text-main); }
-  .compare-bar-info strong { color: var(--accent); }
-  .compare-bar-actions { display: flex; gap: 12px; }
-  .btn-clear { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; }
-  .btn-clear:hover { color: var(--text-main); border-color: var(--text-main); }
-  .btn-compare { background: var(--accent); color: white; border: none; padding: 8px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: background 0.2s; }
-  .btn-compare:hover { background: var(--accent-hover); }
-
-  .modal-overlay {
-    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center;
-    z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s;
-  }
-  .modal-overlay.active { opacity: 1; pointer-events: auto; }
-  .modal-content {
-    background: var(--card); border-radius: var(--radius); padding: 32px;
-    max-width: 800px; width: 90%; max-height: 90vh; overflow-y: auto;
-    position: relative; transform: scale(0.95); transition: transform 0.3s;
-  }
-  .modal-overlay.active .modal-content { transform: scale(1); }
-  .modal-close { position: absolute; top: 16px; right: 16px; background: transparent; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; transition: color 0.2s; }
-  .modal-close:hover { color: var(--text-main); }
-  .modal-content h2 { margin-top: 0; margin-bottom: 24px; text-align: center; }
-
-  .compare-table { width: 100%; border-collapse: collapse; }
-  .compare-table th, .compare-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
-  .compare-table th { font-weight: 600; color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase; }
-  .compare-table td { font-size: 0.95rem; }
-  .compare-table tr:last-child th, .compare-table tr:last-child td { border-bottom: none; }
-  .compare-table td:first-child { font-weight: 600; color: var(--text-main); }
-  .compare-table .col-header { font-size: 1rem; font-weight: 700; color: var(--accent); }
-
   @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulseGlow {
+    0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.4); }
+    70% { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+  }
 </style>
 </head>
 <body>
@@ -352,7 +381,8 @@
   </div>
 </div>
 
-<div class="compare-bar" id="compareBar">
+<!-- Панель сравнения (если понадобится) -->
+<div class="compare-bar" id="compareBar" style="display:none;">
   <div class="compare-bar-info">Выбрано: <strong id="compareCount">0</strong> устройства</div>
   <div class="compare-bar-actions">
     <button class="btn-clear" id="btnClearCompare">Очистить</button>
@@ -360,19 +390,10 @@
   </div>
 </div>
 
-<div class="modal-overlay" id="compareModal">
-  <div class="modal-content">
-    <button class="modal-close" id="modalClose">&times;</button>
-    <h2>Сравнение устройств</h2>
-    <div id="compareTableContainer"></div>
-  </div>
-</div>
-
 <script>
 // ============================================================
-// ДАННЫЕ
+// ДАННЫЕ (без изменений из предыдущего кода)
 // ============================================================
-
 const SMOANT_DEVICES = [
   { id: "smoant-pasito", brand: "smoant", name: "Smoant Pasito", battery: "1100mAh", img: "img/pasito.jpg", power: "10–25 Вт", cartridge: "3.0 мл", airflow: "Нет", activation: "Кнопка" },
   { id: "smoant-pasito2", brand: "smoant", name: "Smoant Pasito II", battery: "2500mAh", img: "img/pasito2.jpg", power: "1–80 Вт", cartridge: "6.0 мл", airflow: "Есть", activation: "Кнопка" },
@@ -408,7 +429,6 @@ const VAPORESSO_DEVICES = [
 ];
 
 const VOOPOO_DEVICES = [
-  // VMATE
   { id: "voopoo-vmate-pro", brand: "voopoo", name: "Voopoo VMATE Pro", battery: "900mAh", img: "img/voopoo-vmate-pro.jpg", power: "до 25 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
   { id: "voopoo-vmate-pro2", brand: "voopoo", name: "Voopoo VMATE PRO 2", battery: "1200mAh", img: "img/voopoo-vmate-pro2.jpg", power: "до 25 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
   { id: "voopoo-vmate-max", brand: "voopoo", name: "Voopoo VMATE MAX", battery: "1200mAh", img: "img/voopoo-vmate-max.jpg", power: "до 30 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
@@ -417,7 +437,6 @@ const VOOPOO_DEVICES = [
   { id: "voopoo-vmate-i3", brand: "voopoo", name: "Voopoo VMATE i3", battery: "800mAh", img: "img/voopoo-vmate-i3.jpg", power: "до 18 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
   { id: "voopoo-vmate-e", brand: "voopoo", name: "Voopoo VMATE E", battery: "1200mAh", img: "img/voopoo-vmate-e.jpg", power: "до 20 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
   { id: "voopoo-vmate-e2", brand: "voopoo", name: "Voopoo VMATE E2", battery: "1200mAh", img: "img/voopoo-vmate-e2.jpg", power: "до 20 Вт", cartridge: "3.0 мл", airflow: "Есть", activation: "Автоматическая" },
-  // DRAG
   { id: "voopoo-drag5", brand: "voopoo", name: "Voopoo DRAG 5", battery: "2x18650", img: "img/voopoo-drag5.jpg", power: "до 177 Вт", cartridge: "5.0 мл", airflow: "Есть", activation: "Кнопка" },
   { id: "voopoo-drag6", brand: "voopoo", name: "Voopoo DRAG 6", battery: "Встроенная 4400mAh", img: "img/voopoo-drag6.jpg", power: "до 220 Вт", cartridge: "5.0 мл", airflow: "Есть", activation: "Кнопка" },
   { id: "voopoo-drag-x2", brand: "voopoo", name: "Voopoo DRAG X2", battery: "18650 / 21700", img: "img/voopoo-drag-x2.jpg", power: "5–80 Вт", cartridge: "5.0 мл", airflow: "Есть", activation: "Кнопка" },
@@ -429,7 +448,7 @@ const VOOPOO_DEVICES = [
 const DEVICES = [...SMOANT_DEVICES, ...VAPORESSO_DEVICES, ...VOOPOO_DEVICES];
 
 const PLATFORMS = [
-  // Smoant (испарители)
+  // Smoant
   { id: "smoant-pasito-dtl", type: "coil", name: "Испаритель Smoant Pasito DTL", meta: "0,6 Ом · Семейство: Pasito", drawType: "Кальянная (много пара)", family: "Smoant Pasito", links: { "smoant-pasito": "++", "smoant-pasito2": "+", "smoant-knight80": "+" } },
   { id: "smoant-pasito-mtl", type: "coil", name: "Испаритель Smoant Pasito MTL", meta: "1,4 Ом · Семейство: Pasito", drawType: "Сигаретная (тугая)", family: "Smoant Pasito", links: { "smoant-pasito": "++", "smoant-pasito2": "+", "smoant-knight80": "+" } },
   { id: "smoant-k1", type: "coil", name: "Испаритель Smoant K1", meta: "0,3 Ом · Семейство: K", drawType: "Кальянная (много пара)", family: "Smoant K", links: { "smoant-pasito2": "++", "smoant-knight80": "++" } },
@@ -448,8 +467,6 @@ const PLATFORMS = [
   { id: "smoant-s5", type: "coil", name: "Испаритель Smoant Santi Coil S5 RDL", meta: "0,55 Ом · Семейство: Santi", drawType: "Средняя (RDL)", family: "Smoant Santi", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "+", "smoant-knight40": "+", "smoant-santi-pod": "+", "smoant-t50": "++", "smoant-pasito-pro": "+" } },
   { id: "smoant-s6", type: "coil", name: "Испаритель Smoant Santi Coil S6 MTL", meta: "1,1 Ом · Семейство: Santi", drawType: "Сигаретная (тугая)", family: "Smoant Santi", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "++", "smoant-knight40": "+", "smoant-santi-pod": "+", "smoant-t50": "+", "smoant-pasito-pro": "+" } },
   { id: "smoant-srba", type: "coil", name: "Испаритель Smoant Santi Coil S-RBA", meta: "обслуживаемый · Семейство: Santi", drawType: "Обслуживаемый (RBA)", family: "Smoant Santi", links: { "smoant-pasito-mini": "+", "smoant-charon-baby-plus": "+", "smoant-knight40": "+", "smoant-santi-pod": "+", "smoant-t50": "+", "smoant-pasito-pro": "+" } },
-  
-  // Картриджи Smoant
   { id: "smoant-c-pasito", type: "cartridge", name: "Картридж Smoant Pasito", meta: "3мл · 0,6 + 1,4 Ом · Испаритель заменяемый", drawType: "Кальянная / Сигаретная", links: { "smoant-pasito": "++" } },
   { id: "smoant-c-pasito2", type: "cartridge", name: "Картридж Smoant Pasito II", meta: "6мл · без испарителя · Испаритель заменяемый", drawType: "Универсальная", links: { "smoant-pasito2": "++" } },
   { id: "smoant-c-knight80", type: "cartridge", name: "Картридж Smoant Knight 80", meta: "4мл · 0,3 + 0,4 Ом · Испаритель заменяемый", drawType: "Кальянная / Средняя", links: { "smoant-knight80": "++" } },
@@ -469,32 +486,30 @@ const PLATFORMS = [
   { id: "smoant-c-vikii", type: "cartridge", name: "Картридж Smoant VIKII", meta: "2мл · 1,2 Ом · Меняется целиком", drawType: "Сигаретная (тугая)", links: { "smoant-vikii": "++" } },
   { id: "smoant-c-vikiipro10", type: "cartridge", name: "Картридж Smoant VIKII PRO", meta: "3мл · 1,0 Ом · Меняется целиком", drawType: "Сигаретная (тугая)", links: { "smoant-vikii-pro": "++" } },
   { id: "smoant-c-vikiipro12", type: "cartridge", name: "Картридж Smoant VIKII PRO", meta: "3мл · 1,2 Ом · Меняется целиком", drawType: "Сигаретная (тугая)", links: { "smoant-vikii-pro": "++" } },
-  
-  // Адаптеры Smoant
   { id: "smoant-a-pasito", type: "adapter", name: "Адаптер Smoant под испарители Pasito", meta: "", drawType: "-", links: { "smoant-pasito2": "+", "smoant-knight80": "+" } },
   { id: "smoant-a-knight80", type: "adapter", name: "Адаптер Smoant Knight 80 на 510-коннектор", meta: "", drawType: "-", links: { "smoant-pasito2": "+", "smoant-knight80": "+" } },
 
-  // Vaporesso (XROS)
+  // Vaporesso
   { id: "vaporesso-xros-cart-04", type: "cartridge", name: "Картридж Vaporesso XROS", meta: "0.4 Ω · 2мл / 3мл · Испаритель встроен", drawType: "Кальянная (много пара)", links: { "vaporesso-xros6": "+", "vaporesso-xros5": "+", "vaporesso-xros4": "+", "vaporesso-xros3": "+", "vaporesso-xros-pro": "+", "vaporesso-xros6-mini": "+", "vaporesso-xros5-mini": "+", "vaporesso-xros5-nano": "+", "vaporesso-xros4-mini": "+", "vaporesso-xros3-mini": "+", "vaporesso-xros-pro2": "+" } },
   { id: "vaporesso-xros-cart-06", type: "cartridge", name: "Картридж Vaporesso XROS", meta: "0.6 Ω · 2мл / 3мл · Испаритель встроен", drawType: "Средняя (RDL)", links: { "vaporesso-xros6": "+", "vaporesso-xros5": "+", "vaporesso-xros4": "+", "vaporesso-xros3": "+", "vaporesso-xros-pro": "+", "vaporesso-xros6-mini": "+", "vaporesso-xros5-mini": "+", "vaporesso-xros5-nano": "+", "vaporesso-xros4-mini": "+", "vaporesso-xros3-mini": "+", "vaporesso-xros-pro2": "+" } },
   { id: "vaporesso-xros-cart-08", type: "cartridge", name: "Картридж Vaporesso XROS", meta: "0.8 Ω · 2мл / 3мл · Испаритель встроен", drawType: "Сигаретная (тугая)", links: { "vaporesso-xros6": "++", "vaporesso-xros5": "++", "vaporesso-xros4": "++", "vaporesso-xros3": "++", "vaporesso-xros-pro": "++", "vaporesso-xros6-mini": "++", "vaporesso-xros5-mini": "++", "vaporesso-xros5-nano": "++", "vaporesso-xros4-mini": "++", "vaporesso-xros3-mini": "++", "vaporesso-xros-pro2": "++" } },
   { id: "vaporesso-xros-cart-10", type: "cartridge", name: "Картридж Vaporesso XROS", meta: "1.0 Ω · 2мл / 3мл · Испаритель встроен", drawType: "Сигаретная (тугая)", links: { "vaporesso-xros6": "+", "vaporesso-xros5": "+", "vaporesso-xros4": "+", "vaporesso-xros3": "+", "vaporesso-xros-pro": "+", "vaporesso-xros6-mini": "+", "vaporesso-xros5-mini": "+", "vaporesso-xros5-nano": "+", "vaporesso-xros4-mini": "+", "vaporesso-xros3-mini": "+", "vaporesso-xros-pro2": "+" } },
   { id: "vaporesso-xros-cart-12", type: "cartridge", name: "Картридж Vaporesso XROS", meta: "1.2 Ω · 2мл / 3мл · Испаритель встроен", drawType: "Сигаретная (тугая)", links: { "vaporesso-xros6": "+", "vaporesso-xros5": "+", "vaporesso-xros4": "+", "vaporesso-xros3": "+", "vaporesso-xros-pro": "+", "vaporesso-xros6-mini": "+", "vaporesso-xros5-mini": "+", "vaporesso-xros5-nano": "+", "vaporesso-xros4-mini": "+", "vaporesso-xros3-mini": "+", "vaporesso-xros-pro2": "+" } },
 
-  // Voopoo (VMATE)
+  // Voopoo VMATE
   { id: "voopoo-vmate-cart-04", type: "cartridge", name: "Картридж Voopoo VMATE (V4/Top Fill)", meta: "0.4 Ω · 3мл · Испаритель встроен", drawType: "Кальянная / Средняя", links: { "voopoo-vmate-pro": "+", "voopoo-vmate-pro2": "+", "voopoo-vmate-max": "+", "voopoo-vmate-max2": "+", "voopoo-vmate-mini": "+", "voopoo-vmate-i3": "+", "voopoo-vmate-e": "+", "voopoo-vmate-e2": "+" } },
   { id: "voopoo-vmate-cart-07", type: "cartridge", name: "Картридж Voopoo VMATE (V4/Top Fill)", meta: "0.7 Ω · 3мл · Испаритель встроен", drawType: "Сигаретная (тугая)", links: { "voopoo-vmate-pro": "++", "voopoo-vmate-pro2": "++", "voopoo-vmate-max": "++", "voopoo-vmate-max2": "++", "voopoo-vmate-mini": "++", "voopoo-vmate-i3": "++", "voopoo-vmate-e": "++", "voopoo-vmate-e2": "++" } },
   { id: "voopoo-vmate-cart-10", type: "cartridge", name: "Картридж Voopoo VMATE (V4/Top Fill)", meta: "1.0 Ω · 3мл · Испаритель встроен", drawType: "Сигаретная (тугая)", links: { "voopoo-vmate-pro": "+", "voopoo-vmate-pro2": "+", "voopoo-vmate-max": "+", "voopoo-vmate-max2": "+", "voopoo-vmate-mini": "+", "voopoo-vmate-i3": "+", "voopoo-vmate-e": "+", "voopoo-vmate-e2": "+" } },
   { id: "voopoo-vmate-cart-12", type: "cartridge", name: "Картридж Voopoo VMATE (V2/V4)", meta: "1.2 Ω · 3мл · Испаритель встроен", drawType: "Сигаретная (тугая)", links: { "voopoo-vmate-pro": "+", "voopoo-vmate-pro2": "+", "voopoo-vmate-max": "+", "voopoo-vmate-max2": "+", "voopoo-vmate-mini": "+", "voopoo-vmate-i3": "+", "voopoo-vmate-e": "+", "voopoo-vmate-e2": "+" } },
 
-  // Voopoo (DRAG - PnP X)
+  // Voopoo DRAG
   { id: "voopoo-pnpx-cart", type: "cartridge", name: "Картридж Voopoo PnP X", meta: "5мл · Испаритель заменяемый", drawType: "Кальянная / Средняя", links: { "voopoo-drag5": "++", "voopoo-drag6": "++", "voopoo-drag-x2": "++", "voopoo-drag-x3": "++", "voopoo-drag-s3": "++", "voopoo-drag-h40-pro": "++" } },
   { id: "voopoo-pnpx-03", type: "coil", name: "Испаритель Voopoo PnP X 0.3 Ω", meta: "0.3 Ω · Семейство: PnP X", drawType: "Кальянная (много пара)", family: "PnP X", links: { "voopoo-drag5": "+", "voopoo-drag6": "+", "voopoo-drag-x2": "+", "voopoo-drag-x3": "+", "voopoo-drag-s3": "+", "voopoo-drag-h40-pro": "+" } },
   { id: "voopoo-pnpx-06", type: "coil", name: "Испаритель Voopoo PnP X 0.6 Ω", meta: "0.6 Ω · Семейство: PnP X", drawType: "Средняя (RDL)", family: "PnP X", links: { "voopoo-drag5": "+", "voopoo-drag6": "+", "voopoo-drag-x2": "+", "voopoo-drag-x3": "+", "voopoo-drag-s3": "+", "voopoo-drag-h40-pro": "+" } },
 ];
 
 // ============================================================
-// ЛОГИКА
+// ЛОГИКА (без изменений)
 // ============================================================
 function normalize(str) {
   return String(str).toLowerCase().replace(/ё/g, "е").replace(/\b(ii|iii|iv|v)\b/g, m => ({ ii: "2", iii: "3", iv: "4", v: "5" }[m] || m)).replace(/[^a-zа-я0-9]/g, "");
